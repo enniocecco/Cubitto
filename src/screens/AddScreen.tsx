@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { File } from 'expo-file-system';
 import { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, StyleSheet, View } from 'react-native';
 
 import type { SaveSettings, TorrentPreview, TorrentSource } from '@/api/types';
 import { shortName } from '@/domain/address';
@@ -12,6 +12,7 @@ import { isMagnet, magnetName } from '@/domain/magnet';
 import { useStrings } from '@/i18n';
 import { useSession, useSessionState } from '@/session/react';
 import { Field } from '@/ui/Field';
+import { FormScroll } from '@/ui/FormScroll';
 import { Icon } from '@/ui/Icon';
 import { Key } from '@/ui/Key';
 import { Card, Dock, Notice, TitleBar } from '@/ui/layout';
@@ -105,7 +106,7 @@ export function AddScreen({ onClose, pickFile = pickFromPhone }: Props) {
           {address ? shortName(address) : ''}
         </Txt>
       </TitleBar>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <FormScroll style={styles.content}>
         <Segments<Origin>
           label={strings.add.sourceLabel}
           value={origin}
@@ -158,7 +159,7 @@ export function AddScreen({ onClose, pickFile = pickFromPhone }: Props) {
           start={start}
           onStartChange={setStart}
         />
-      </ScrollView>
+      </FormScroll>
       <Dock>
         <Key
           size="large"

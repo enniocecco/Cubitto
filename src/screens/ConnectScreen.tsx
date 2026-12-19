@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ServerError } from '@/api/errors';
@@ -8,6 +8,7 @@ import { parseAddress, portOf, shortName, type Protocol } from '@/domain/address
 import { useStrings } from '@/i18n';
 import { useSession } from '@/session/react';
 import { Field, FieldTitle, type FieldHandle } from '@/ui/Field';
+import { FormScroll } from '@/ui/FormScroll';
 import { Key } from '@/ui/Key';
 import { Card, Dock, Dot, Notice } from '@/ui/layout';
 import { Mark } from '@/ui/Mark';
@@ -47,7 +48,7 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
   const [password, setPassword] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [problem, setProblem] = useState<Message | null>(null);
-  const usernameField = useRef<FieldHandle>(null);
+  const firstField = useRef<FieldHandle>(null);
   const passwordField = useRef<FieldHandle>(null);
 
   const address = parseAddress(host, protocol);
@@ -89,7 +90,7 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.fill, { paddingTop: top }]}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <FormScroll style={styles.content}>
         <View style={styles.hero}>
           <Mark size="large" isAssembling={isBusy} />
           <View style={styles.heroText}>
@@ -127,7 +128,7 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
                   keyboardType="url"
                   returnKeyType="next"
                   submitBehavior="submit"
-                  onSubmitEditing={() => usernameField.current?.focus()}
+                  onSubmitEditing={() => firstField.current?.focus()}
                 />
               </View>
             </View>
@@ -155,7 +156,7 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
           {access === 'password' ? (
             <>
               <Field
-                ref={usernameField}
+                ref={firstField}
                 title={connect.username}
                 label={connect.username}
                 value={username}
@@ -178,6 +179,7 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
           ) : (
             <>
               <SecretField
+                ref={firstField}
                 title={connect.apiKey}
                 value={apiKey}
                 onChangeText={setApiKey}
@@ -195,7 +197,7 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
           <Note text={connect.keychain} />
           {protocol === 'http' && <Note text={connect.plainHttp} isWarning />}
         </View>
-      </ScrollView>
+      </FormScroll>
       <Dock>
         {problem && (
           <Notice
