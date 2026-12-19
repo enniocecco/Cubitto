@@ -174,21 +174,32 @@ export class QBittorrentClient {
     const info = isRecord(raw) ? raw.info : null;
     if (!isRecord(info) || typeof info.name !== 'string') return null;
     const files = readList({ path: 'string', length: 'number' }, info.files);
-    return { name: info.name, files: files.map((file) => ({ name: file.path, size: file.length })) };
+    const { infohash_v1, infohash_v2 } = readAll({ infohash_v1: 'string', infohash_v2: 'string' }, raw);
+    return {
+      hash: infohash_v1 || infohash_v2,
+      name: info.name,
+      files: files.map((file) => ({ name: file.path, size: file.length })),
+    };
   }
 
-  async add(torrent: NewTorrent): Promise<void> {
+  /** Leaving files out needs the `filePriorities` feature. */
+  async add({ source, category, start, skippedFiles }: NewTorrent): Promise<void> {
     const body = new FormData();
-    if (torrent.source.kind === 'magnet') body.append('urls', torrent.source.link);
-    else body.append('torrents', torrent.source.content, torrent.source.name);
-    body.append('stopped', String(!torrent.start));
-    if (torrent.category) body.append('category', torrent.category);
-    if (torrent.skippedFiles.size > 0) {
-      const priorities = Array.from({ length: torrent.fileCount }, (_, index) =>
-        torrent.skippedFiles.has(index) ? 0 : 1,
-      );
+    if (skippedFiles.size > 0) {
+      // The server takes these choices only for a torrent it has looked into during
+      // this session, and then wants its hash: an uploaded file is refused.
+      const preview = await this.preview(source);
+      if (!preview) throw new ServerError('refused');
+      body.append('urls', source.kind === 'magnet' ? source.link : preview.hash);
+      const priorities = preview.files.map((_, index) => (skippedFiles.has(index) ? 0 : 1));
       body.append('filePriorities', priorities.join(','));
+    } else if (source.kind === 'magnet') {
+      body.append('urls', source.link);
+    } else {
+      body.append('torrents', source.content, source.name);
     }
+    body.append('stopped', String(!start));
+    if (category) body.append('category', category);
     const answer = await this.call('torrents/add', { body, timeout: uploadTimeout, action: true });
     // Up to 5.1 a torrent that could not be added is still an HTTP success.
     if (answer.trim() === 'Fails.') throw new ServerError('refused', '409');

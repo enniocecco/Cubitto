@@ -187,8 +187,11 @@ describe('reading', () => {
     const source = { kind: 'magnet', link: 'magnet:?xt=1' } as const;
     serve(() => ({ status: 202, body: '{"infohash_v1":"08"}' }));
     await expect(client().preview(source)).resolves.toBeNull();
-    serve(() => ({ body: '{"info":{"name":"Sintel","files":[{"path":"Sintel/a.mp4","length":7}]}}' }));
+    serve(() => ({
+      body: '{"infohash_v1":"08","info":{"name":"Sintel","files":[{"path":"Sintel/a.mp4","length":7}]}}',
+    }));
     await expect(client().preview(source)).resolves.toEqual({
+      hash: '08',
       name: 'Sintel',
       files: [{ name: 'Sintel/a.mp4', size: 7 }],
     });
@@ -221,7 +224,6 @@ describe('actions', () => {
       category: '',
       start: true,
       skippedFiles: new Set<number>(),
-      fileCount: 0,
     } as const;
     serve(() => ({ body: 'Fails.' }));
     await expect(reasonOf(client().add(torrent))).resolves.toBe('refused');

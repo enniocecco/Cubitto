@@ -67,6 +67,7 @@ export type TorrentFile = {
 
 /** What a magnet link or a .torrent file contains, before adding it. */
 export type TorrentPreview = {
+  hash: string;
   name: string;
   files: { name: string; size: number }[];
 };
@@ -81,9 +82,8 @@ export type NewTorrent = {
   source: TorrentSource;
   category: string;
   start: boolean;
-  /** Indexes of the files to leave out. Needs the `filePriorities` feature. */
+  /** Indexes of the files to leave out. */
   skippedFiles: ReadonlySet<number>;
-  fileCount: number;
 };
 
 export type TorrentSource =
