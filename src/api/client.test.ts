@@ -51,7 +51,11 @@ describe('signing in', () => {
   ])('keeps the session of qBittorrent %s', async (_, login, version, cookie) => {
     serve(({ path }) => (path === 'auth/login' ? login : { body: version }));
     await expect(client().connect()).resolves.toEqual(version.split('.').map(Number));
-    expect(calls[0]).toMatchObject({ method: 'POST', body: 'username=admin&password=secret' });
+    expect(calls[0]).toMatchObject({
+      method: 'POST',
+      body: 'username=admin&password=secret',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    });
     expect(calls[1]?.headers).toEqual({ Cookie: cookie });
   });
 

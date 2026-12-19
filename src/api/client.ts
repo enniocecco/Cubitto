@@ -310,12 +310,15 @@ export class QBittorrentClient {
     if (this.credentials.kind === 'apiKey')
       headers.Authorization = `Bearer ${this.credentials.key}`;
     else if (this.cookie) headers.Cookie = this.cookie;
+    const isForm = body !== undefined && !(body instanceof FormData);
+    // iOS writes it by itself, Android does not, and without it qBittorrent does not read the form.
+    if (isForm) headers['Content-Type'] = 'application/x-www-form-urlencoded';
     const url = `${this.address}/api/v2/${path}${query ? `?${new URLSearchParams(query)}` : ''}`;
     try {
       const response = await fetch(url, {
         method: body ? 'POST' : 'GET',
         headers,
-        body: body instanceof FormData || !body ? body : new URLSearchParams(body),
+        body: isForm ? new URLSearchParams(body).toString() : body,
         credentials: 'omit',
         redirect: 'manual',
         signal: controller.signal,
