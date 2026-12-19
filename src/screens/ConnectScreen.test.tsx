@@ -85,6 +85,18 @@ it('speaks of the certificate only to who uses HTTPS', async () => {
   expect(screen.getByRole('alert')).toHaveTextContent(/certificate/);
 });
 
+it.each([
+  ['nas.local', 'https://nas.local/api/v2/auth/login', 'write that address here'],
+  ['nas.local', 'https://nas.local/', 'try with HTTPS'],
+  ['https://nas.local', 'https://sign-in.local/', 'Another page answers'],
+])('says where %s sends the app', async (address, location, text) => {
+  const { client } = await renderScreen(connect, firstTime());
+  client.connect.mockRejectedValue(new ServerError('redirected', location));
+  await fillIn(address);
+  await submit();
+  expect(screen.getByRole('alert')).toHaveTextContent(text, { exact: false });
+});
+
 it('suggests the port when it was not written', async () => {
   const { client } = await renderScreen(connect, firstTime());
   client.connect.mockRejectedValue(new ServerError('notQbittorrent'));

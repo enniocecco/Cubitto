@@ -260,6 +260,10 @@ export const en = {
       title: 'The server moved',
       text: 'It sends the app to another address: try with HTTPS.',
     },
+    redirectedPage: {
+      title: 'Another page answers',
+      text: 'It sends the app elsewhere, maybe to a page where one signs in: Cubitto has to reach the Web UI directly.',
+    },
     unsupported: {
       title: 'This qBittorrent is too old',
       text: 'Cubitto needs version 5.0 or later.',

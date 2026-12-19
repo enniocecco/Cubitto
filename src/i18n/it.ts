@@ -255,6 +255,10 @@ export const it: Strings = {
       title: 'Il server si è spostato',
       text: 'Manda l’app a un altro indirizzo: prova con HTTPS.',
     },
+    redirectedPage: {
+      title: 'Risponde un’altra pagina',
+      text: 'Manda l’app altrove, forse a una pagina di accesso: Cubitto deve arrivare direttamente all’interfaccia web.',
+    },
     unsupported: {
       title: 'Questo qBittorrent è troppo vecchio',
       text: 'Cubitto vuole la versione 5.0 o una più recente.',

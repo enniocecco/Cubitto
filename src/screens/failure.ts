@@ -24,7 +24,9 @@ export function messageFor(error: unknown, profile: Profile | null, strings: Str
       return profile?.credentials.kind === 'apiKey' ? failure.credentialsKey : failure.credentials;
     case 'redirected': {
       const address = withoutApiPath(error.detail);
-      return address ? failure.redirected(address) : failure.redirectedUnknown;
+      if (address) return failure.redirected(address);
+      const isHttps = profile?.address.protocol === 'https';
+      return isHttps ? failure.redirectedPage : failure.redirectedUnknown;
     }
     default:
       return failure[error.reason];
