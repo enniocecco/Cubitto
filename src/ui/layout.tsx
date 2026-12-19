@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Keyboard, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Tone } from '@/domain/status';
@@ -52,12 +52,13 @@ export function TitleBar({ title, icon, closeLabel, onClose, children }: TitleBa
 export function Dock({ children, style }: Children & { style?: StyleProp<ViewStyle> }) {
   const theme = useTheme();
   const { bottom } = useSafeAreaInsets();
+  const isTyping = useKeyboardShown();
   return (
     <View
       style={[
         styles.dock,
         {
-          paddingBottom: Math.max(12, bottom - 6),
+          paddingBottom: isTyping ? 9 : Math.max(12, bottom - 6),
           backgroundColor: theme.surface,
           borderColor: theme.border,
         },
@@ -67,6 +68,19 @@ export function Dock({ children, style }: Children & { style?: StyleProp<ViewSty
       {children}
     </View>
   );
+}
+
+/** With the keyboard open, what is above it is already clear of the phone's gestures. */
+function useKeyboardShown(): boolean {
+  const [isShown, setIsShown] = useState(false);
+  useEffect(() => {
+    const subscriptions = [
+      Keyboard.addListener('keyboardDidShow', () => setIsShown(true)),
+      Keyboard.addListener('keyboardDidHide', () => setIsShown(false)),
+    ];
+    return () => subscriptions.forEach((subscription) => subscription.remove());
+  }, []);
+  return isShown;
 }
 
 export function Card({ children, style }: Children & { style?: StyleProp<ViewStyle> }) {
@@ -100,7 +114,7 @@ export function Notice({ tone, title, text, isAlert = false }: NoticeProps) {
       accessibilityLiveRegion={isAlert ? 'assertive' : 'none'}
       style={[styles.notice, { backgroundColor: tint, borderColor: base }]}
     >
-      <Txt size={13.5} weight={700}>
+      <Txt size={13.5} weight={700} leading={1.4}>
         {title}
       </Txt>
       {text !== undefined && (

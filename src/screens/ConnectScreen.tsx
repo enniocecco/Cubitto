@@ -14,7 +14,7 @@ import { Mark } from '@/ui/Mark';
 import { Segments } from '@/ui/Segments';
 import { useTheme } from '@/ui/theme';
 import { useToast } from '@/ui/Toast';
-import { Txt } from '@/ui/Txt';
+import { Txt, useLargeText } from '@/ui/Txt';
 
 import { useBusy } from './actions';
 import { messageFor, type Message } from './failure';
@@ -34,6 +34,8 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
   const toast = useToast();
   const { top } = useSafeAreaInsets();
   const { isBusy, whileBusy } = useBusy();
+
+  const isLarge = useLargeText();
 
   const [saved] = useState(() => session.getProfile());
   const [protocol, setProtocol] = useState<Protocol>(saved?.address.protocol ?? 'http');
@@ -86,15 +88,12 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
   const go = () => void whileBusy(submit);
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingTop: top + 22 }]}
-      >
+    <KeyboardAvoidingView behavior="padding" style={[styles.fill, { paddingTop: top }]}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={styles.hero}>
           <Mark size="large" isAssembling={isBusy} />
           <View style={styles.heroText}>
-            <Txt accessibilityRole="header" size={25} weight={700} tracking={-30}>
+            <Txt accessibilityRole="header" size={25} weight={700} tracking={-30} leading={1.1}>
               Cubitto
             </Txt>
             <Txt size={13.5} color="ink2">
@@ -107,7 +106,7 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
         <Card style={styles.form}>
           <View style={styles.titled}>
             <FieldTitle>{connect.address}</FieldTitle>
-            <View style={styles.address}>
+            <View style={[styles.address, !isLarge && styles.inRow]}>
               <Segments<Protocol>
                 label={connect.protocol}
                 value={protocol}
@@ -117,9 +116,9 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
                   { value: 'https', title: 'HTTPS' },
                 ]}
                 isMono
-                style={styles.protocol}
+                style={!isLarge && styles.protocol}
               />
-              <View style={styles.host}>
+              <View style={!isLarge && styles.fill}>
                 <Field
                   label={connect.host}
                   value={host}
@@ -254,14 +253,14 @@ function Note({ text, isWarning = false }: { text: string; isWarning?: boolean }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingBottom: 20, gap: 18 },
+  content: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 20, gap: 18 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   heroText: { flex: 1, gap: 2 },
   form: { padding: 13, gap: 12 },
   titled: { gap: 5 },
-  address: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  protocol: { flexBasis: 126, flexGrow: 0 },
-  host: { flexGrow: 1, flexShrink: 1, flexBasis: 160 },
+  address: { gap: 8 },
+  inRow: { flexDirection: 'row' },
+  protocol: { width: 126 },
   notes: { gap: 7, paddingHorizontal: 2 },
   note: { flexDirection: 'row', gap: 8 },
   noteDot: { paddingTop: 5 },

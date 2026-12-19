@@ -1,4 +1,4 @@
-import { Text, type TextProps, type TextStyle } from 'react-native';
+import { Text, useWindowDimensions, type TextProps, type TextStyle } from 'react-native';
 
 import { useTheme, type Theme } from './theme';
 
@@ -21,6 +21,7 @@ type Props = TextProps & {
   color?: InkName | (string & {});
   /** In thousandths of the size, as designers write it. */
   tracking?: number;
+  /** The height of a line, in sizes of the letters. */
   leading?: number;
 };
 
@@ -29,6 +30,14 @@ type Props = TextProps & {
  * beyond that a phone's width is not enough for two words in a row.
  */
 const largest = 2;
+
+/** Whether the text is so much bigger that what sits side by side no longer fits. */
+export function useLargeText(): boolean {
+  return useWindowDimensions().fontScale >= 1.3;
+}
+
+/** The room each typeface asks for. Phones would keep the lines tighter than they were drawn. */
+const ownLeading = { text: 1.6, mono: 1.3 };
 
 export function fontStyle(size: number, weight: Weight = 500): TextStyle {
   return { fontFamily: families[weight], fontSize: size };
@@ -39,7 +48,7 @@ export function Txt({
   weight = 500,
   color = 'ink',
   tracking,
-  leading,
+  leading = weight === 'mono' || weight === 'monoBold' ? ownLeading.mono : ownLeading.text,
   style,
   ...rest
 }: Props) {
@@ -50,9 +59,12 @@ export function Txt({
       {...rest}
       style={[
         fontStyle(size, weight),
-        { color: inkOf(theme, color), fontVariant: ['tabular-nums'] },
+        {
+          color: inkOf(theme, color),
+          lineHeight: size * leading,
+          fontVariant: ['tabular-nums'],
+        },
         tracking !== undefined && { letterSpacing: (size * tracking) / 1000 },
-        leading !== undefined && { lineHeight: size * leading },
         style,
       ]}
     />

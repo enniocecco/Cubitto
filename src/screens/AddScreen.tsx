@@ -346,6 +346,7 @@ function Options({ category, onCategoryChange, start, onStartChange }: OptionsPr
           </Txt>
           <Key
             label={`${add.category}: ${category || add.noCategory}`}
+            look="sunken"
             onPress={() => setIsChoosing(true)}
             style={styles.shrink}
           >
@@ -413,9 +414,10 @@ const styles = StyleSheet.create({
   option: {
     minHeight: 48,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    columnGap: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },

@@ -10,7 +10,7 @@ import { Key } from '@/ui/Key';
 import { Card } from '@/ui/layout';
 import { PieceStrip } from '@/ui/Pieces';
 import { useTheme } from '@/ui/theme';
-import { Txt } from '@/ui/Txt';
+import { Txt, useLargeText } from '@/ui/Txt';
 
 import { cardText } from './describe';
 
@@ -42,6 +42,7 @@ export const TorrentCard = memo(function TorrentCard({
 }: Props) {
   const theme = useTheme();
   const strings = useStrings();
+  const lines = useLargeText() ? 2 : 1;
   const [isPressed, setIsPressed] = useState(false);
   const tone = toneOf(status);
   const action = mainActionOf(status);
@@ -69,10 +70,10 @@ export const TorrentCard = memo(function TorrentCard({
       />
       <View style={styles.top}>
         <View style={styles.texts} {...hidden}>
-          <Txt size={14.5} weight={700} tracking={-15} leading={1.25} numberOfLines={1}>
+          <Txt size={14.5} weight={700} tracking={-15} leading={1.25} numberOfLines={lines}>
             {torrent.name}
           </Txt>
-          <Txt size={12.5} color="ink2" leading={1.25} numberOfLines={1}>
+          <Txt size={12.5} color="ink2" leading={1.25} numberOfLines={lines}>
             <Txt size={12.5} weight={700} color={theme.tones[tone].base}>
               {lead}
             </Txt>

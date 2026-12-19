@@ -14,7 +14,7 @@ import { Icon, type IconName } from './Icon';
 import { useTheme, type Theme } from './theme';
 import { Txt } from './Txt';
 
-type Look = 'plain' | 'primary' | Tone;
+type Look = 'plain' | 'sunken' | 'primary' | Tone;
 
 type Props = {
   onPress: () => void;
@@ -102,9 +102,9 @@ export function Key({
 }
 
 function colorsOf(theme: Theme, look: Look) {
-  if (look === 'plain') {
+  if (look === 'plain' || look === 'sunken') {
     return {
-      background: theme.surface,
+      background: look === 'plain' ? theme.surface : theme.wellSoft,
       border: theme.borderStrong,
       lip: theme.lip,
       text: theme.ink,

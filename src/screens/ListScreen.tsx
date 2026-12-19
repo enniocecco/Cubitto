@@ -1,12 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type ComponentProps } from 'react';
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-  type ListViewToken,
-} from 'react-native';
+import { FlatList, Pressable, StyleSheet, View, type ListViewToken } from 'react-native';
 
 import { shortName } from '@/domain/address';
 import { amount } from '@/domain/format';
@@ -20,7 +13,7 @@ import { Mark } from '@/ui/Mark';
 import { PulseProvider } from '@/ui/motion';
 import { Segments } from '@/ui/Segments';
 import { useTheme } from '@/ui/theme';
-import { Txt } from '@/ui/Txt';
+import { Txt, useLargeText } from '@/ui/Txt';
 
 import { useAttempt, useBusy, useTorrentAction } from './actions';
 import { TorrentCard } from './TorrentCard';
@@ -39,7 +32,7 @@ export function ListScreen({ onOpen, onAdd, onServer }: Props) {
   const isLive = useSessionState((state) => state.phase === 'online');
   const runAction = useTorrentAction();
   const [filter, setFilter] = useState<Filter>('all');
-  const { fontScale } = useWindowDimensions();
+  const isLarge = useLargeText();
   const list = useRef<FlatList<Torrent>>(null);
 
   const all = useMemo(() => inOrder(library.torrents.values(), now), [library, now]);
@@ -87,7 +80,7 @@ export function ListScreen({ onOpen, onAdd, onServer }: Props) {
           ListEmptyComponent={isLive ? <Empty {...strings.list.empty[filter]} /> : <Loading />}
         />
       </PulseProvider>
-      <Dock style={fontScale < 1.3 && styles.dock}>
+      <Dock style={!isLarge && styles.dock}>
         <Segments<Filter>
           label={strings.list.filterLabel}
           value={filter}
@@ -102,7 +95,7 @@ export function ListScreen({ onOpen, onAdd, onServer }: Props) {
               hasDot: counts.issues > 0,
             },
           ]}
-          style={fontScale < 1.3 && styles.segments}
+          style={!isLarge && styles.segments}
         />
         <Key
           title={strings.list.add}
@@ -138,7 +131,7 @@ function ListHeader({ onServer }: { onServer: () => void }) {
   const address = useSessionState((state) => state.address);
   const isLive = useSessionState((state) => state.phase === 'online');
   const totals = useSessionState((state) => state.library.totals);
-  const { fontScale } = useWindowDimensions();
+  const isLarge = useLargeText();
   const host = address?.host ?? '';
 
   const { numbers, list } = strings;
@@ -154,7 +147,7 @@ function ListHeader({ onServer }: { onServer: () => void }) {
           style={styles.brand}
         >
           <Mark size="small" isAssembling={!isLive} />
-          {fontScale < 1.3 && (
+          {!isLarge && (
             <Txt size={16} weight={700} tracking={-20}>
               Cubitto
             </Txt>
@@ -213,11 +206,14 @@ function Gauge({ name, value, unit, arrow, color = 'ink', hasEdge = false }: Gau
       <Txt size={11} weight={600} color="ink3">
         {name}
       </Txt>
-      <Txt size={14.5} weight={700} tracking={-15} color={color}>
-        {arrow && `${arrow} `}
-        {value}
-        <Txt size={11.5} weight={600} color="ink2">{` ${unit}`}</Txt>
-      </Txt>
+      <View style={styles.value}>
+        <Txt size={14.5} weight={700} tracking={-15} color={color}>
+          {arrow ? `${arrow} ${value}` : value}
+        </Txt>
+        <Txt size={11.5} weight={600} color="ink2">
+          {unit}
+        </Txt>
+      </View>
     </View>
   );
 }
@@ -293,6 +289,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   gauge: { flexGrow: 1, flexBasis: 100, gap: 2, paddingHorizontal: 10, paddingVertical: 8 },
+  value: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 4 },
   list: { flexGrow: 1, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 10, gap: 6.5 },
   empty: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 32 },
   dock: { flexDirection: 'row', alignItems: 'center' },
