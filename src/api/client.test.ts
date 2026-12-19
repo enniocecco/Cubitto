@@ -64,7 +64,6 @@ describe('signing in', () => {
 
   it.each([
     ['a wrong password on 5.0', { body: 'Fails.' }, 'credentials'],
-    ['a wrong password on 5.3', { status: 401, body: 'Unauthorized' }, 'credentials'],
     [
       'too many wrong passwords',
       { status: 403, body: 'Your IP address has been banned after…' },
@@ -78,6 +77,24 @@ describe('signing in', () => {
     serve(() => reply);
     await expect(reasonOf(client().connect())).resolves.toBe(reason);
     expect(calls).toHaveLength(1);
+  });
+
+  it('tells a wrong password from an address that qBittorrent does not accept', async () => {
+    const unauthorized = { status: 401, body: 'Unauthorized' };
+    serve(({ path }) => (path === 'auth/login' ? unauthorized : { status: 403 }));
+    await expect(reasonOf(client().connect())).resolves.toBe('credentials');
+    expect(calls.map((call) => call.path)).toEqual(['auth/login', 'app/webapiVersion']);
+
+    serve(() => unauthorized);
+    await expect(reasonOf(client().connect())).resolves.toBe('addressRefused');
+    await expect(reasonOf(client({ kind: 'apiKey', key: 'qbt_1' }).connect())).resolves.toBe(
+      'addressRefused',
+    );
+  });
+
+  it('does not take the password of a proxy for its own', async () => {
+    serve(() => ({ status: 401, headers: { 'www-authenticate': 'Basic realm="Home"' } }));
+    await expect(reasonOf(client().connect())).resolves.toBe('notQbittorrent');
   });
 
   it('refuses a wrong API key without trying again', async () => {
@@ -123,7 +140,11 @@ describe('when the session ends', () => {
   it('does not insist when the password has changed', async () => {
     serve(({ path }) => (path === 'auth/login' ? { status: 401 } : { status: 403 }));
     await expect(reasonOf(client().mainData(0))).resolves.toBe('credentials');
-    expect(calls.map((call) => call.path)).toEqual(['sync/maindata?rid=0', 'auth/login']);
+    expect(calls.map((call) => call.path)).toEqual([
+      'sync/maindata?rid=0',
+      'auth/login',
+      'app/webapiVersion',
+    ]);
   });
 });
 

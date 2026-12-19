@@ -242,6 +242,10 @@ export const en = {
       title: 'The server is ignoring this phone',
       text: 'Too many wrong passwords. By default qBittorrent blocks an address for an hour.',
     },
+    addressRefused: {
+      title: 'qBittorrent refuses this address',
+      text: 'Through Docker or a proxy, the port outside must be the one qBittorrent listens on, or none. A name must be among its “Server domains”.',
+    },
     notQbittorrent: {
       title: 'This is not qBittorrent',
       text: 'Something answers at that address, but not its Web UI. Check the port.',

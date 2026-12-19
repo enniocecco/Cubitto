@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, request } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -57,6 +59,34 @@ export async function admin(server: Server) {
     setPreferences: (preferences: object) =>
       call('app/setPreferences', { json: JSON.stringify(preferences) }, cookie),
   };
+}
+
+/** A reverse proxy on a port of its own, which qBittorrent accepts only if it is not told. */
+export async function proxyTo(
+  server: Server,
+  { path, saysPort }: { path: string; saysPort: boolean },
+): Promise<{ url: string; close: () => void }> {
+  const proxy = createServer((incoming, reply) => {
+    const { url = '', method, headers } = incoming;
+    if (!url.startsWith(`${path}/`)) {
+      reply.writeHead(404).end();
+      return;
+    }
+    const host = saysPort ? headers.host : headers.host?.split(':')[0];
+    const onward = request(
+      server.url + url.slice(path.length),
+      { method, headers: { ...headers, host } },
+      (answer) => {
+        reply.writeHead(answer.statusCode ?? 502, answer.headers);
+        answer.pipe(reply);
+      },
+    );
+    onward.on('error', () => reply.destroy());
+    incoming.pipe(onward);
+  });
+  await new Promise<void>((resolve) => proxy.listen(0, '127.0.0.1', resolve));
+  const { port } = proxy.address() as AddressInfo;
+  return { url: `http://127.0.0.1:${port}${path}`, close: () => proxy.close() };
 }
 
 export async function until<T>(

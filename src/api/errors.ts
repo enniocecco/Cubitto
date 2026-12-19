@@ -6,6 +6,8 @@ export type FailureReason =
   | 'credentials'
   /** Too many wrong passwords: the server ignores this phone for a while. */
   | 'banned'
+  /** qBittorrent does not accept the name or the port it was called by. */
+  | 'addressRefused'
   /** Something answered, but it is not qBittorrent. */
   | 'notQbittorrent'
   /** The server sends the app to another address, usually from http to https. */

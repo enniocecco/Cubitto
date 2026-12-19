@@ -161,7 +161,7 @@ function explain(
   const { offline } = strings;
   if (failure.reason !== 'unreachable' && failure.reason !== 'timeout') {
     const { title, text } = messageFor(failure, usesApiKey, strings);
-    const isOut = failure.reason === 'credentials' || failure.reason === 'banned';
+    const isOut = ['credentials', 'banned', 'addressRefused'].includes(failure.reason);
     return {
       verdict: isOut ? offline.notAllowed : offline.changed,
       reason: title,

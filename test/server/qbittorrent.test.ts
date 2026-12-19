@@ -11,7 +11,15 @@ import { applyUpdate, emptyLibrary, type Torrent } from '@/domain/library';
 import { mapPieces } from '@/domain/pieces';
 import { isComplete, lacksPieces, statusOf } from '@/domain/status';
 
-import { addressInside, admin, copyToDownloads, docker, readServer, until } from './server';
+import {
+  addressInside,
+  admin,
+  copyToDownloads,
+  docker,
+  proxyTo,
+  readServer,
+  until,
+} from './server';
 import { makeTorrent, pieceLength } from './torrent';
 
 const seed = readServer(process.env.QBT_SEED);
@@ -119,6 +127,27 @@ step('signs in and finds out what this version can do', async () => {
 step('tells a wrong password', async () => {
   const wrong = new QBittorrentClient(home.url, password('not this one'));
   await expect(reasonOf(wrong.connect())).resolves.toBe('credentials');
+});
+
+step('works under a path, behind a proxy that does not say its port', async () => {
+  const proxy = await proxyTo(home, { path: '/qbittorrent', saysPort: false });
+  try {
+    const throughProxy = new QBittorrentClient(proxy.url, password(home.password));
+    await throughProxy.connect();
+    await expect(throughProxy.mainData(0)).resolves.toMatchObject({ full: true });
+  } finally {
+    proxy.close();
+  }
+});
+
+step('tells a port that qBittorrent does not accept from a wrong password', async () => {
+  const proxy = await proxyTo(home, { path: '', saysPort: true });
+  try {
+    const throughProxy = new QBittorrentClient(proxy.url, password(home.password));
+    await expect(reasonOf(throughProxy.connect())).resolves.toBe('addressRefused');
+  } finally {
+    proxy.close();
+  }
 });
 
 step('reads totals and save settings', async () => {

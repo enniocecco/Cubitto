@@ -10,6 +10,10 @@ describe('parseAddress', () => {
     ['https://Home.Example/qbt/', 'https://home.example/qbt'],
     ['http://nas.local:8080/#/torrents', 'http://nas.local:8080'],
     ['[fd00::20]:8080', 'http://[fd00::20]:8080'],
+    // From outside the home: a VPN, by number or by name, and a proxy with HTTPS.
+    ['100.64.0.10:8080', 'http://100.64.0.10:8080'],
+    ['nas.example.ts.net:8080', 'http://nas.example.ts.net:8080'],
+    ['https://example.com/qbittorrent/', 'https://example.com/qbittorrent'],
   ])('reads %s', (typed, url) => {
     const address = parseAddress(typed, 'http');
     expect(address && toUrl(address)).toBe(url);

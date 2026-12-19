@@ -240,7 +240,7 @@ export class QBittorrentClient {
       await this.signIn(usedCookie);
       answer = await this.send(path, options);
     }
-    if (isDenied(answer)) throw denial(answer);
+    if (isDenied(answer)) throw await this.denial(answer);
     if (answer.status < 200 || answer.status > 299) throw failure(answer);
     return answer.text;
   }
@@ -261,7 +261,7 @@ export class QBittorrentClient {
     if (this.credentials.kind !== 'password') return;
     const { username, password } = this.credentials;
     const answer = await this.send('auth/login', { body: { username, password } });
-    if (isDenied(answer)) throw denial(answer);
+    if (isDenied(answer)) throw await this.denial(answer);
     // Up to 5.1 a wrong password is still an HTTP success.
     if (answer.text.trim() === 'Fails.') throw new ServerError('credentials');
     const accepted =
@@ -274,7 +274,25 @@ export class QBittorrentClient {
     this.cookie = sessionCookie(answer.headers);
   }
 
-  private async send(path: string, options: Options): Promise<Answer> {
+  /**
+   * Why the server said no. Before the credentials qBittorrent checks the name
+   * and the port it was called by, and refuses a port other than its own, as
+   * Docker or a proxy may have. That is a 401, but so is a wrong password: a
+   * request that does not sign in tells them apart, being a 403 if the address
+   * is fine.
+   */
+  private async denial({ status, text }: Answer): Promise<ServerError> {
+    if (/banned/i.test(text)) return new ServerError('banned');
+    if (status === 401) {
+      const answer = await this.send('app/webapiVersion');
+      // Not qBittorrent, but a proxy in front of it with a password of its own.
+      if (answer.headers.has('www-authenticate')) return new ServerError('notQbittorrent');
+      if (answer.status === 401) return new ServerError('addressRefused');
+    }
+    return new ServerError('credentials');
+  }
+
+  private async send(path: string, options: Options = {}): Promise<Answer> {
     const { query, body, timeout = requestTimeout, action = false } = options;
     const controller = new AbortController();
     let outOfTime = false;
@@ -315,11 +333,6 @@ export class QBittorrentClient {
 
 function isDenied(answer: Answer): boolean {
   return answer.status === 401 || answer.status === 403;
-}
-
-/** A ban and a wrong password can share the status: only the text tells them apart. */
-function denial(answer: Answer): ServerError {
-  return new ServerError(/banned/i.test(answer.text) ? 'banned' : 'credentials');
 }
 
 function failure(answer: Answer): ServerError {

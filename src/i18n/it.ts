@@ -237,6 +237,10 @@ export const it: Strings = {
       title: 'Il server ignora questo telefono',
       text: 'Troppe password sbagliate. Di norma qBittorrent blocca un indirizzo per un’ora.',
     },
+    addressRefused: {
+      title: 'qBittorrent rifiuta questo indirizzo',
+      text: 'Con Docker o un proxy, la porta esterna deve essere quella su cui ascolta qBittorrent, oppure nessuna. Un nome deve essere tra i suoi «Domini server».',
+    },
     notQbittorrent: {
       title: 'Questo non è qBittorrent',
       text: 'A quell’indirizzo risponde qualcosa, ma non la sua interfaccia web. Controlla la porta.',
