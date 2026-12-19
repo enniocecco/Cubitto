@@ -70,6 +70,8 @@ export function Key({
     >
       {({ pressed }) => (
         <View
+          // Faded as a whole: otherwise on Android the border shows over the background.
+          needsOffscreenAlphaCompositing={isOff}
           style={[
             styles.key,
             size === 'large' && styles.large,
