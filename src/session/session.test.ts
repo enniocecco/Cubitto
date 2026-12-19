@@ -312,6 +312,21 @@ describe('actions', () => {
     expect(session.getState().busy.size).toBe(0);
   });
 
+  it('does not call done what it does not see, except a check that may be over already', async () => {
+    const { session, client } = await started();
+    client.mainData.mockResolvedValue(mainData({ a1: { state: 'stalledUP' } }));
+    await seconds(2);
+    const outcome = (action: 'stop' | 'recheck') =>
+      session.run('a1', action).then(
+        () => 'done',
+        (error: ServerError) => error.reason,
+      );
+    const outcomes = Promise.all([outcome('stop'), outcome('recheck')]);
+    await seconds(11);
+    await expect(outcomes).resolves.toEqual(['unconfirmed', 'done']);
+    expect(session.getState().busy.size).toBe(0);
+  });
+
   it('frees the torrent and reports the error when the action fails', async () => {
     const { session, client } = await started();
     client.recheck.mockImplementation(failWith('timeout'));

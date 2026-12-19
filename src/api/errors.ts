@@ -15,7 +15,9 @@ export type FailureReason =
   /** Older than qBittorrent 5.0. */
   | 'unsupported'
   /** qBittorrent answered that it cannot do it. */
-  | 'refused';
+  | 'refused'
+  /** qBittorrent took an action, but a while later its effect is still not there. */
+  | 'unconfirmed';
 
 /**
  * Anything that can go wrong while talking to the server. The message is for

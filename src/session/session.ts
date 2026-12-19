@@ -58,7 +58,7 @@ const saveEvery = 30_000;
 /** A refusal takes an instant: without it, the key that tries again would seem dead. */
 const retryIsSeenFor = 600;
 /** The server applies an action in a moment, but tells about it at its own pace. */
-const patienceForEffect = 6_000;
+const patienceForEffect = 10_000;
 
 type Client = Pick<QBittorrentClient, keyof QBittorrentClient>;
 
@@ -225,6 +225,8 @@ export class Session {
       hash,
       (client) => client[action](hash),
       (library) => library.torrents.get(hash)?.state !== before,
+      // A small torrent can be checked from start to end between two updates.
+      action === 'recheck',
     );
   }
 
@@ -413,18 +415,23 @@ export class Session {
 
   // ---- Actions ------------------------------------------------------------
 
-  /** Sends an action and waits to see its effect, so that the screen never lies about it. */
+  /**
+   * Sends an action and waits to see its effect: that qBittorrent took it does
+   * not mean it did it. `mayGoUnseen` is for the effects that may not last.
+   */
   private async perform(
     hash: string | null,
     action: (client: Client) => Promise<void>,
     isDone: (library: Library) => boolean,
+    mayGoUnseen = false,
   ): Promise<void> {
     const client = this.connectedClient();
     if (hash !== null) this.set({ busy: new Set(this.state.busy).add(hash) });
     try {
       await action(client);
       this.refresh();
-      await this.until((state) => isDone(state.library), patienceForEffect);
+      const isSeen = await this.until((state) => isDone(state.library), patienceForEffect);
+      if (!isSeen && !mayGoUnseen) throw new ServerError('unconfirmed');
     } finally {
       if (hash !== null) {
         const busy = new Set(this.state.busy);
@@ -446,18 +453,19 @@ export class Session {
     for (const listener of [...this.listeners]) listener();
   }
 
-  private until(test: (state: SessionState) => boolean, timeout: number): Promise<void> {
+  /** Resolves to whether it happened in time. */
+  private until(test: (state: SessionState) => boolean, timeout: number): Promise<boolean> {
     return new Promise((resolve) => {
-      const finish = () => {
+      const finish = (hasHappened: boolean) => {
         clearTimeout(timer);
         unsubscribe();
-        resolve();
+        resolve(hasHappened);
       };
-      const timer = setTimeout(finish, timeout);
+      const timer = setTimeout(() => finish(false), timeout);
       const unsubscribe = this.subscribe(() => {
-        if (test(this.state)) finish();
+        if (test(this.state)) finish(true);
       });
-      if (test(this.state)) finish();
+      if (test(this.state)) finish(true);
     });
   }
 

@@ -270,6 +270,10 @@ export const en = {
       text: 'Cubitto needs version 5.0 or later.',
     },
     refused: { title: 'qBittorrent could not do it', text: 'It answered with an error.' },
+    unconfirmed: {
+      title: 'The server has not done it yet',
+      text: 'It took the request: look at the list again in a moment.',
+    },
     generic: 'Something went wrong. Try again.',
   },
   offline: {

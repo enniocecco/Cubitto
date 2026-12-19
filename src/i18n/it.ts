@@ -265,6 +265,10 @@ export const it: Strings = {
       text: 'Cubitto vuole la versione 5.0 o una più recente.',
     },
     refused: { title: 'qBittorrent non c’è riuscito', text: 'Ha risposto con un errore.' },
+    unconfirmed: {
+      title: 'Il server non l’ha ancora fatto',
+      text: 'Ha preso la richiesta: riguarda l’elenco tra poco.',
+    },
     generic: 'Qualcosa è andato storto. Riprova.',
   },
   offline: {
