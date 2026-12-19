@@ -3,7 +3,7 @@ const { defineConfig } = require('eslint/config');
 
 module.exports = defineConfig([
   expo,
-  { ignores: ['dist/*', 'ios/*', 'android/*', 'coverage/*'] },
+  { ignores: ['.expo/*', 'dist/*', 'ios/*', 'android/*', 'coverage/*'] },
   {
     // The app handles a password: nothing it knows may end up in the phone's log.
     files: ['src/**'],
