@@ -42,6 +42,13 @@ it('writes the unit once when it is the same', () => {
   expect(progressOf(2.5e9, 6.6e9, it_, 'di')).toBe('2,5 di 6,6 GB');
 });
 
+it('writes the whole size only at the end', () => {
+  expect(progressOf(220.9e6, 221e6, en)).toBe('220 / 221 MB');
+  expect(progressOf(14.69e6, 14.7e6, en)).toBe('14.6 / 14.7 MB');
+  expect(progressOf(999.9e6, 1e9, en)).toBe('0.9 / 1 GB');
+  expect(progressOf(221e6, 221e6, en)).toBe('221 / 221 MB');
+});
+
 it('reaches 100% only at the end', () => {
   expect(percent(0.9999)).toBe(99);
   expect(percent(1)).toBe(100);

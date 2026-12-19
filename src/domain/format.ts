@@ -33,9 +33,11 @@ function unitFor(bytes: number): number {
   return unit;
 }
 
+const digitsOf = (value: number, unit: number) => (unit >= 2 && value < 99.95 ? 1 : 0);
+
 function inUnit(bytes: number, unit: number, style: NumberStyle): string {
   const value = bytes / 1000 ** unit;
-  return decimal(value, unit >= 2 && value < 99.95 ? 1 : 0, style);
+  return decimal(value, digitsOf(value, unit), style);
 }
 
 export function amount(bytes: number, style: NumberStyle): Amount {
@@ -53,7 +55,10 @@ export function speed(bytesPerSecond: number, style: NumberStyle): string {
   return `${size(bytesPerSecond, style)}/s`;
 }
 
-/** "2.5 / 6.6 GB", or both units when they differ. */
+/**
+ * "2.5 / 6.6 GB", or both units when they differ. What is done is rounded down,
+ * so that it looks like the total only at the end.
+ */
 export function progressOf(
   done: number,
   total: number,
@@ -61,9 +66,13 @@ export function progressOf(
   separator = '/',
 ): string {
   const unit = unitFor(Math.max(0, total));
-  const sameUnit = unitFor(Math.max(0, done)) === unit || done <= 0;
-  const left = sameUnit ? inUnit(Math.max(0, done), unit, style) : size(done, style);
-  return `${left} ${separator} ${size(total, style)}`;
+  const doneUnit = done <= 0 ? unit : unitFor(done);
+  const value = Math.max(0, done) / 1000 ** doneUnit;
+  const digits = digitsOf(value, doneUnit);
+  const rounded = done < total ? Math.floor(value * 10 ** digits + 1e-9) / 10 ** digits : value;
+  const left = decimal(rounded, digits, style);
+  const itsUnit = doneUnit === unit ? '' : ` ${units[doneUnit]}`;
+  return `${left}${itsUnit} ${separator} ${size(total, style)}`;
 }
 
 /** Rounded down: 100% is only for what is finished. */
