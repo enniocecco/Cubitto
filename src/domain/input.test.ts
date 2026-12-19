@@ -59,13 +59,13 @@ describe('magnet links', () => {
 describe('arrangeFiles', () => {
   const files = (...names: string[]) => names.map((name) => ({ name }));
 
-  it('drops the common folder and puts the subtitles together', () => {
+  it('drops the common folder and puts the subtitles together, at the end', () => {
     const entries = arrangeFiles(
       files('Sintel/Sintel.de.srt', 'Sintel/Sintel.en.srt', 'Sintel/Sintel.mp4'),
     );
     expect(entries).toMatchObject([
-      { kind: 'subtitles', files: [{ name: 'Sintel.de.srt' }, { name: 'Sintel.en.srt' }] },
       { kind: 'file', name: 'Sintel.mp4' },
+      { kind: 'subtitles', files: [{ name: 'Sintel.de.srt' }, { name: 'Sintel.en.srt' }] },
     ]);
   });
 
@@ -79,8 +79,8 @@ describe('arrangeFiles', () => {
   it('leaves alone a single file and a single subtitle', () => {
     expect(arrangeFiles(files('debian.iso'))).toMatchObject([{ kind: 'file', name: 'debian.iso' }]);
     expect(arrangeFiles(files('F/f.srt', 'F/f.mp4'))).toMatchObject([
-      { kind: 'file', name: 'f.srt' },
       { kind: 'file', name: 'f.mp4' },
+      { kind: 'file', name: 'f.srt' },
     ]);
     expect(arrangeFiles([])).toEqual([]);
   });

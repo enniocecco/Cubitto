@@ -1,6 +1,6 @@
 /**
- * Arranges the files of a torrent in the few rows there is room for: folders
- * and loose subtitles become a single row that opens.
+ * Arranges the files of a torrent in the few rows there is room for: each folder
+ * becomes a row that opens, and so do the loose subtitles, after what they go with.
  */
 export type FileEntry<F> =
   | { kind: 'file'; name: string; file: F }
@@ -14,7 +14,6 @@ export function arrangeFiles<F extends { name: string }>(files: readonly F[]): F
   const entries: FileEntry<F>[] = [];
   const folders = new Map<string, { name: string; file: F }[]>();
   const subtitles: { name: string; file: F }[] = [];
-  let subtitlesAt = 0;
 
   for (const file of files) {
     const path = file.name.slice(root.length);
@@ -30,21 +29,15 @@ export function arrangeFiles<F extends { name: string }>(files: readonly F[]): F
         entries.push({ kind: 'folder', name: folder, files: found });
       }
     } else if (subtitle.test(path)) {
-      if (subtitles.length === 0) subtitlesAt = entries.length;
       subtitles.push({ name: path, file });
     } else {
       entries.push({ kind: 'file', name: path, file });
     }
   }
 
-  const [only] = subtitles;
-  if (only) {
-    entries.splice(
-      subtitlesAt,
-      0,
-      subtitles.length === 1 ? { kind: 'file', ...only } : { kind: 'subtitles', files: subtitles },
-    );
-  }
+  const [only, another] = subtitles;
+  if (another) entries.push({ kind: 'subtitles', files: subtitles });
+  else if (only) entries.push({ kind: 'file', ...only });
   return entries;
 }
 
