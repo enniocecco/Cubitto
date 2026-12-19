@@ -26,7 +26,9 @@ describe('statusOf', () => {
     const stalled = { state: 'stalledDL', searchingSince: longAgo };
     expect(statusOf(torrent({ ...stalled, availability: 0.97 }), now)).toBe('blocked');
     expect(statusOf(torrent({ ...stalled, availability: 1 }), now)).toBe('waiting');
-    expect(statusOf(torrent({ ...stalled, state: 'downloading', availability: 0.97 }), now)).toBe('downloading');
+    const moving = { ...stalled, state: 'downloading', availability: 0.97 };
+    expect(statusOf(torrent({ ...moving, dlspeed: 50_000 }), now)).toBe('downloading');
+    expect(statusOf(torrent({ ...moving, dlspeed: 72 }), now)).toBe('blocked');
   });
 
   it('gives a torrent that just started the time to find someone', () => {

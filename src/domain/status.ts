@@ -27,6 +27,12 @@ export type Filter = 'all' | 'active' | 'issues';
 /** How long a torrent looks for peers before its missing pieces are called unavailable. */
 const patience = 30_000;
 
+/**
+ * A download that ran out of pieces keeps the name "downloading" for a minute
+ * or so, while its measured speed fades to nothing.
+ */
+const negligibleSpeed = 1_000;
+
 const byState: Readonly<Record<string, Status>> = {
   downloading: 'downloading',
   forcedDL: 'downloading',
@@ -65,7 +71,9 @@ const tones: Readonly<Record<Status, Tone>> = {
 
 export function statusOf(torrent: Torrent, now: number): Status {
   const status = byState[torrent.state] ?? 'waiting';
-  return status === 'waiting' && lacksPieces(torrent, now) ? 'blocked' : status;
+  const isIdle =
+    status === 'waiting' || (status === 'downloading' && torrent.dlspeed < negligibleSpeed);
+  return isIdle && lacksPieces(torrent, now) ? 'blocked' : status;
 }
 
 /**
