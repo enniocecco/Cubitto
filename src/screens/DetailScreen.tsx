@@ -158,7 +158,8 @@ function Contents({ torrent, isLive, isGone }: ContentsProps) {
         <PiecesCard torrent={torrent} status={status} pieces={pieces} />
       </PulseProvider>
       <Stats stats={statsOf(torrent, status, pieces, details, host, strings)} />
-      <FilesCard files={details?.files ?? null} status={status} />
+      {/* A magnet link does not say what it contains until some peer does. */}
+      <FilesCard files={(status !== 'metadata' && details?.files) || null} status={status} />
     </>
   );
 }
@@ -288,7 +289,7 @@ function FilesCard({ files, status }: FilesCardProps) {
       <View
         style={[styles.filesHead, { backgroundColor: theme.wellSoft, borderColor: theme.border }]}
       >
-        <PanelTitle>{files ? detail.files(files.length) : detail.files(0)}</PanelTitle>
+        <PanelTitle>{detail.files(files?.length)}</PanelTitle>
         <Txt size={11.5} color="ink3">
           {files ? prioritiesOf(files, strings.detail) : detail.filesLoading}
         </Txt>

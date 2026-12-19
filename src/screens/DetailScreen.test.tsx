@@ -53,6 +53,15 @@ it('shows the pieces, the numbers and the files', async () => {
   expect(screen.getByText('1 left out')).toBeOnTheScreen();
 });
 
+it('does not count the files of a magnet link before it knows them', async () => {
+  const client = server({ state: 'metaDL', size: 0, progress: 0 });
+  client.files.mockResolvedValue([]);
+  await renderScreen(detail, { client });
+  await seconds(2);
+  expect(screen.getByText('Files')).toBeOnTheScreen();
+  expect(screen.getByText('Reading the files…')).toBeOnTheScreen();
+});
+
 it('says that nobody has some pieces', async () => {
   const client = server({ state: 'stalledDL', dlspeed: 0, availability: 0.5 });
   client.pieceStates.mockResolvedValue([2, 2, 0, 0]);

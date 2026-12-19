@@ -128,7 +128,7 @@ export const it: Strings = {
     staleTitle: (host) => `${host} non risponde`,
     staleText: (age) => `Questo è ciò che diceva ${age}.`,
     goneTitle: 'Questo torrent non c’è più sul server',
-    files: (n) => `File (${n})`,
+    files: (n) => (n === undefined ? 'File' : `File (${n})`),
     filesLoading: 'Leggo i file…',
     priorityNormal: 'Priorità normale',
     priorityMixed: 'Priorità diverse',

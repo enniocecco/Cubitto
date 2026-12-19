@@ -132,7 +132,8 @@ export const en = {
     staleTitle: (host: string) => `${host} is not answering`,
     staleText: (age: string) => `This is what it said ${age}.`,
     goneTitle: 'This torrent is no longer on the server',
-    files: (n: number) => `Files (${n})`,
+    /** How many is not known until they have been read. */
+    files: (n: number | undefined) => (n === undefined ? 'Files' : `Files (${n})`),
     filesLoading: 'Reading the files…',
     priorityNormal: 'Normal priority',
     priorityMixed: 'Mixed priorities',
