@@ -1,58 +1,9 @@
-import type { QBittorrentClient } from '@/api/client';
 import { Cancelled, ServerError, type FailureReason } from '@/api/errors';
-import type { MainData, TorrentFields } from '@/api/types';
 import { readTiles } from '@/domain/pieces';
+import { fakeClient, fakeStorage, mainData, profile } from '@/testing/session';
 import { torrent } from '@/testing/torrents';
 
 import { Session } from './session';
-import type { Profile, Snapshot, Storage } from './storage';
-
-const profile: Profile = {
-  address: { protocol: 'http', host: 'nas.local:8080' },
-  credentials: { kind: 'password', username: 'admin', password: 'secret' },
-};
-
-const mainData = (
-  torrents: Record<string, Partial<TorrentFields>> = {},
-  changes: Partial<MainData> = {},
-): MainData => ({
-  rid: 1,
-  full: false,
-  torrents,
-  removedTorrents: [],
-  categories: {},
-  removedCategories: [],
-  totals: {},
-  ...changes,
-});
-
-function fakeClient() {
-  return {
-    connect: jest.fn<ReturnType<QBittorrentClient['connect']>, []>(async () => [2, 16, 2]),
-    cancelReadings: jest.fn(),
-    mainData: jest.fn(async (_rid: number) => mainData()),
-    pieceStates: jest.fn(async (_hash: string) => [2, 0]),
-    pieceAvailability: jest.fn(async (_hash: string) => [1, 0]),
-    properties: jest.fn(),
-    files: jest.fn<ReturnType<QBittorrentClient['files']>, [string]>(async () => []),
-    stop: jest.fn(async (_hash: string) => {}),
-    start: jest.fn(async (_hash: string) => {}),
-    recheck: jest.fn(async (_hash: string) => {}),
-    remove: jest.fn(async (_hash: string, _deleteFiles: boolean) => {}),
-    setAlternativeLimits: jest.fn(async (_on: boolean) => {}),
-    saveSettings: jest.fn(),
-    preview: jest.fn(),
-    add: jest.fn(),
-  } satisfies Record<keyof QBittorrentClient, jest.Mock>;
-}
-
-const fakeStorage = (saved: Profile | null, snapshot: Snapshot | null = null) =>
-  ({
-    loadProfile: jest.fn(async () => saved),
-    saveProfile: jest.fn(async () => {}),
-    loadSnapshot: jest.fn(async () => snapshot),
-    saveSnapshot: jest.fn(async () => {}),
-  }) satisfies Storage;
 
 const failWith = (reason: FailureReason) => async () => {
   throw new ServerError(reason);
