@@ -170,6 +170,7 @@ export const en = {
     nothingToPaste: 'There is no magnet link in the clipboard',
     chooseFile: 'Choose a .torrent file',
     chooseFileHint: 'From the files on this phone',
+    fileChosen: 'File chosen',
     chooseAnother: 'Tap to choose another .torrent file',
     notTorrent: 'qBittorrent cannot read this file as a torrent.',
     unnamed: 'Torrent without a name',

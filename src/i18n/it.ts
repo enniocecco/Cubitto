@@ -165,6 +165,7 @@ export const it: Strings = {
     nothingToPaste: 'Negli appunti non c’è un link magnet',
     chooseFile: 'Scegli un file .torrent',
     chooseFileHint: 'Tra i file di questo telefono',
+    fileChosen: 'File scelto',
     chooseAnother: 'Tocca per scegliere un altro file .torrent',
     notTorrent: 'qBittorrent non riesce a leggere questo file come torrent.',
     unnamed: 'Torrent senza nome',

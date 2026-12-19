@@ -119,6 +119,18 @@ it('adds a file from the phone', async () => {
   expect(submit()).toBeEnabled();
 });
 
+it('does without the name of the file when the phone does not tell it', async () => {
+  const pickFile = async () => ({ name: null, content });
+  const { client } = await renderScreen(<AddScreen onClose={onClose} pickFile={pickFile} />, {
+    client: server(),
+  });
+  await fireEvent.press(screen.getByRole('radio', { name: '.torrent file' }));
+  await fireEvent.press(screen.getByRole('button', { name: /^Choose a \.torrent file/ }));
+  await seconds(0);
+  expect(client.preview).toHaveBeenCalledWith({ kind: 'file', name: 'file.torrent', content });
+  expect(screen.getByRole('button', { name: /^File chosen/ })).toBeOnTheScreen();
+});
+
 it('says when the file is not a torrent', async () => {
   const client = server();
   client.preview.mockRejectedValue(new ServerError('refused'));

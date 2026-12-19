@@ -29,13 +29,20 @@ import { usePreview, type Preview } from './usePreview';
 
 type Origin = 'magnet' | 'file';
 
+type PickedFile = {
+  /** Null when the phone does not tell. */
+  name: string | null;
+  content: Blob;
+};
+
 /** The system's file chooser, by default. */
-export type PickFile = () => Promise<{ name: string; content: Blob } | null>;
+export type PickFile = () => Promise<PickedFile | null>;
 
 const pickFromPhone: PickFile = async () => {
   // Not every app that offers files knows the type of a .torrent: the server tells if it is one.
   const { result } = await File.pickFileAsync();
-  return result && { name: result.name, content: result };
+  // Some apps on Android give a code, like "msf:19", in the place of the name.
+  return result && { name: /\.\w+$/.test(result.name) ? result.name : null, content: result };
 };
 
 type Props = { onClose: () => void; pickFile?: PickFile };
@@ -52,13 +59,15 @@ export function AddScreen({ onClose, pickFile = pickFromPhone }: Props) {
 
   const [origin, setOrigin] = useState<Origin>('magnet');
   const [link, setLink] = useState('');
-  const [file, setFile] = useState<{ name: string; content: Blob } | null>(null);
+  const [file, setFile] = useState<PickedFile | null>(null);
   const [skipped, setSkipped] = useState<ReadonlySet<number>>(new Set());
   const [category, setCategory] = useState('');
   const [start, setStart] = useState(true);
 
   const source = useMemo((): TorrentSource | null => {
-    if (origin === 'file') return file && { kind: 'file', ...file };
+    if (origin === 'file') {
+      return file && { kind: 'file', name: file.name ?? 'file.torrent', content: file.content };
+    }
     return isMagnet(link) ? { kind: 'magnet', link: link.trim() } : null;
   }, [origin, link, file]);
   const preview = usePreview(source);
@@ -133,7 +142,7 @@ export function AddScreen({ onClose, pickFile = pickFromPhone }: Props) {
           </Field>
         ) : (
           <FileBox
-            name={file?.name ?? null}
+            name={file && (file.name ?? strings.add.fileChosen)}
             onPress={() =>
               void pickFile()
                 .then((picked) => picked && setFile(picked))
