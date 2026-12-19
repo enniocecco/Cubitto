@@ -25,7 +25,10 @@ import { makeTorrent, pieceLength } from './torrent';
 const seed = readServer(process.env.QBT_SEED);
 const home = readServer(process.env.QBT_HOME);
 const isRecent = !/^5\.[01]\./.test(process.env.QBT_VERSION ?? '');
-const peer = `${addressInside(seed)}:6881`;
+// Two ports, so that if the servers call each other at once only one of the two calls is dropped.
+const ports = { seed: 6881, home: 6882 };
+const seedPeer = `${addressInside(seed)}:${ports.seed}`;
+const homePeer = `${addressInside(home)}:${ports.home}`;
 
 const film = makeTorrent('Test film', {
   'film.bin': 400 * pieceLength,
@@ -86,7 +89,6 @@ beforeAll(async () => {
   const [seedAdmin, homeAdmin] = await Promise.all([admin(seed), admin(home)]);
   // Nothing but each other, and unfinished files where the finished ones go.
   const alone = {
-    listen_port: 6881,
     dht: false,
     pex: false,
     lsd: false,
@@ -94,8 +96,13 @@ beforeAll(async () => {
     temp_path_enabled: false,
   };
   await Promise.all([
-    seedAdmin.setPreferences(alone),
-    homeAdmin.setPreferences({ ...alone, dl_limit: 1_500_000, alt_dl_limit: 1_500_000 }),
+    seedAdmin.setPreferences({ ...alone, listen_port: ports.seed }),
+    homeAdmin.setPreferences({
+      ...alone,
+      listen_port: ports.home,
+      dl_limit: 1_500_000,
+      alt_dl_limit: 1_500_000,
+    }),
   ]);
   // The seed is missing a few pieces in the middle of the film.
   const damaged = film.files.map((file) => ({
@@ -173,7 +180,7 @@ step('looks inside a torrent before adding it', async () => {
     })),
   };
   await expect(client.preview(source)).resolves.toEqual(expected);
-  const link = `${film.magnet}&x.pe=${peer}`;
+  const link = `${film.magnet}&x.pe=${seedPeer}`;
   const found = await until('the content of the magnet link', () =>
     client.preview({ kind: 'magnet', link }),
   );
@@ -202,7 +209,7 @@ step('downloads what there is, and knows what nobody has', async () => {
   await client.start(film.hash);
   const { post } = await admin(home);
   await until('the peer', async () => {
-    await post('torrents/addPeers', { hashes: film.hash, peers: peer }).catch(() => null);
+    await post('torrents/addPeers', { hashes: film.hash, peers: seedPeer }).catch(() => null);
     return (await current())?.state === 'downloading';
   });
   const torrent = await untilTorrent(
@@ -236,6 +243,9 @@ step('turns the alternative limits on and off', async () => {
 });
 
 step('finishes as soon as someone has the missing pieces', async () => {
+  // If it called the seed just while that changes, both would wait a minute before trying again.
+  await client.stop(film.hash);
+  await untilTorrent('it to stop', (item) => item.state === 'stoppedDL');
   copyToDownloads(
     seed,
     film.files.map((file) => ({ name: `${film.name}/${file.name}`, content: file.content })),
@@ -248,13 +258,20 @@ step('finishes as soon as someone has the missing pieces', async () => {
     const torrent = (await seeding.mainData(0)).torrents[film.hash];
     return torrent?.state?.endsWith('UP') && torrent.amount_left === 0;
   });
+  await client.start(film.hash);
+  await untilTorrent('it to start', (item) => item.state !== 'stoppedDL');
   const { post } = await admin(seed);
-  await until('the end', async () => {
-    const peers = `${addressInside(home)}:6881`;
-    await post('torrents/addPeers', { hashes: film.hash, peers }).catch(() => null);
-    const torrent = await current();
-    return torrent && isComplete(torrent);
-  });
+  // If the first call fails all the same, qBittorrent makes the next one after a minute.
+  const enoughForTwoMore = 150;
+  await until(
+    'the end',
+    async () => {
+      await post('torrents/addPeers', { hashes: film.hash, peers: homePeer }).catch(() => null);
+      const torrent = await current();
+      return torrent && isComplete(torrent);
+    },
+    enoughForTwoMore,
+  );
   const map = await pieces();
   // The last piece of the film and the subtitles are shared with the poster.
   expect(map.have).toBeGreaterThanOrEqual(film.pieces - (features.filePriorities ? 3 : 0));
