@@ -105,7 +105,9 @@ export function mapPieces(
         else if (isUnavailable(piece)) rest = 2;
         else if (state === arriving) rest = Math.max(rest, 1);
       }
-      tiles += alphabet.charAt(present === to - from ? 12 : rest * 4 + quarters(present, to - from));
+      tiles += alphabet.charAt(
+        present === to - from ? 12 : rest * 4 + quarters(present, to - from),
+      );
     }
     return tiles;
   };

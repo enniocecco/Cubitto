@@ -48,7 +48,9 @@ describe('magnet links', () => {
   });
 
   it('reads the name, if there is one', () => {
-    expect(magnetName(`magnet:?xt=urn:btih:${hash}&dn=Tears+of%20Steel&tr=x`)).toBe('Tears of Steel');
+    expect(magnetName(`magnet:?xt=urn:btih:${hash}&dn=Tears+of%20Steel&tr=x`)).toBe(
+      'Tears of Steel',
+    );
     expect(magnetName(`magnet:?xt=urn:btih:${hash}`)).toBeNull();
     expect(magnetName('magnet:?dn=%E0%A4%A')).toBeNull();
   });
@@ -58,7 +60,9 @@ describe('arrangeFiles', () => {
   const files = (...names: string[]) => names.map((name) => ({ name }));
 
   it('drops the common folder and puts the subtitles together', () => {
-    const entries = arrangeFiles(files('Sintel/Sintel.de.srt', 'Sintel/Sintel.en.srt', 'Sintel/Sintel.mp4'));
+    const entries = arrangeFiles(
+      files('Sintel/Sintel.de.srt', 'Sintel/Sintel.en.srt', 'Sintel/Sintel.mp4'),
+    );
     expect(entries).toMatchObject([
       { kind: 'subtitles', files: [{ name: 'Sintel.de.srt' }, { name: 'Sintel.en.srt' }] },
       { kind: 'file', name: 'Sintel.mp4' },
@@ -91,8 +95,12 @@ describe('destinationFolder', () => {
     expect(destinationFolder(settings, categories, 'Film')).toBe('/downloads/Film');
     expect(destinationFolder(settings, categories, 'ISO')).toBe('/downloads/images');
     expect(destinationFolder(settings, categories, 'Away')).toBe('/mnt/other');
-    expect(destinationFolder({ ...settings, categoryFolders: false }, categories, 'Away')).toBe('/downloads');
-    expect(destinationFolder({ ...settings, defaultPath: 'D:\\Torrent' }, categories, 'ISO')).toBe('D:\\Torrent\\images');
+    expect(destinationFolder({ ...settings, categoryFolders: false }, categories, 'Away')).toBe(
+      '/downloads',
+    );
+    expect(destinationFolder({ ...settings, defaultPath: 'D:\\Torrent' }, categories, 'ISO')).toBe(
+      'D:\\Torrent\\images',
+    );
   });
 
   it('knows whether the free space is about that folder', () => {

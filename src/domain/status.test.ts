@@ -1,6 +1,14 @@
 import { torrent } from '@/testing/torrents';
 
-import { inOrder, isComplete, lacksPieces, mainActionOf, matches, statusOf, toneOf } from './status';
+import {
+  inOrder,
+  isComplete,
+  lacksPieces,
+  mainActionOf,
+  matches,
+  statusOf,
+  toneOf,
+} from './status';
 
 const now = 1_000_000;
 const longAgo = 0;
@@ -32,14 +40,20 @@ describe('statusOf', () => {
   });
 
   it('gives a torrent that just started the time to find someone', () => {
-    const justStarted = torrent({ state: 'stalledDL', availability: 0, searchingSince: now - 5_000 });
+    const justStarted = torrent({
+      state: 'stalledDL',
+      availability: 0,
+      searchingSince: now - 5_000,
+    });
     expect(statusOf(justStarted, now)).toBe('waiting');
     expect(statusOf(justStarted, now + 30_000)).toBe('blocked');
   });
 });
 
 it('does not judge the pieces of a torrent that is not looking for any', () => {
-  expect(lacksPieces(torrent({ state: 'stoppedDL', availability: 0.4, searchingSince: null }), now)).toBe(false);
+  expect(
+    lacksPieces(torrent({ state: 'stoppedDL', availability: 0.4, searchingSince: null }), now),
+  ).toBe(false);
 });
 
 it('offers the action that makes sense', () => {
@@ -62,15 +76,32 @@ describe('filters and order', () => {
     torrent({ hash: 'stopped', state: 'stoppedDL', added_on: 8 }),
     torrent({ hash: 'seed', state: 'uploading', upspeed: 5, added_on: 7 }),
     torrent({ hash: 'broken', state: 'missingFiles', added_on: 1 }),
-    torrent({ hash: 'blocked', state: 'stalledDL', availability: 0.5, searchingSince: 0, added_on: 2 }),
+    torrent({
+      hash: 'blocked',
+      state: 'stalledDL',
+      availability: 0.5,
+      searchingSince: 0,
+      added_on: 2,
+    }),
     torrent({ hash: 'old', state: 'downloading', dlspeed: 900, added_on: 3 }),
     torrent({ hash: 'new', state: 'downloading', dlspeed: 1, added_on: 4 }),
   ];
   const names = (filter: 'all' | 'active' | 'issues') =>
-    inOrder(list.filter((item) => matches(filter, item, now)), now).map((item) => item.hash);
+    inOrder(
+      list.filter((item) => matches(filter, item, now)),
+      now,
+    ).map((item) => item.hash);
 
   it('puts first what is working, then what needs attention, newest first', () => {
-    expect(names('all')).toEqual(['new', 'old', 'blocked', 'broken', 'idle-seed', 'seed', 'stopped']);
+    expect(names('all')).toEqual([
+      'new',
+      'old',
+      'blocked',
+      'broken',
+      'idle-seed',
+      'seed',
+      'stopped',
+    ]);
   });
 
   it('counts as active only who is moving something, or trying to', () => {

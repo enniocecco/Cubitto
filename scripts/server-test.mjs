@@ -43,9 +43,20 @@ async function startServer(name, network, version) {
   const port = await freePort();
   // The port is the same inside and outside: qBittorrent checks it in the Host header.
   docker(
-    'run', '--detach', '--name', name, '--network', network,
-    '--publish', `127.0.0.1:${port}:${port}`,
-    '--volume', '/downloads', '--env', 'QBT_LEGAL_NOTICE=confirm', '--env', `QBT_WEBUI_PORT=${port}`,
+    'run',
+    '--detach',
+    '--name',
+    name,
+    '--network',
+    network,
+    '--publish',
+    `127.0.0.1:${port}:${port}`,
+    '--volume',
+    '/downloads',
+    '--env',
+    'QBT_LEGAL_NOTICE=confirm',
+    '--env',
+    `QBT_WEBUI_PORT=${port}`,
     `${image}:${version}`,
   );
   return { name, url: `http://127.0.0.1:${port}`, password: await temporaryPassword(name) };

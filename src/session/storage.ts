@@ -100,7 +100,8 @@ export function serializeSnapshot(address: ServerAddress, snapshot: Snapshot): s
 
 export function parseSnapshot(text: string, address: ServerAddress): Snapshot | null {
   const raw = parse(text);
-  if (!isRecord(raw) || raw.version !== snapshotVersion || !Array.isArray(raw.torrents)) return null;
+  if (!isRecord(raw) || raw.version !== snapshotVersion || !Array.isArray(raw.torrents))
+    return null;
   const { host, protocol } = isRecord(raw.address) ? raw.address : {};
   if (host !== address.host || protocol !== address.protocol) return null;
 

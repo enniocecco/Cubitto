@@ -42,9 +42,7 @@ export function arrangeFiles<F extends { name: string }>(files: readonly F[]): F
     entries.splice(
       subtitlesAt,
       0,
-      subtitles.length === 1
-        ? { kind: 'file', ...only }
-        : { kind: 'subtitles', files: subtitles },
+      subtitles.length === 1 ? { kind: 'file', ...only } : { kind: 'subtitles', files: subtitles },
     );
   }
   return entries;

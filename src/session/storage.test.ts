@@ -14,18 +14,28 @@ describe('the saved server', () => {
     expect(parseProfile(JSON.stringify(profile))).toEqual(profile);
   });
 
-  it.each([null, '', '{', '[]', '{"address":{"protocol":"ftp","host":"x"}}', JSON.stringify({ address })])(
-    'is not there when what was saved is %s',
-    (text) => {
-      expect(parseProfile(text)).toBeNull();
-    },
-  );
+  it.each([
+    null,
+    '',
+    '{',
+    '[]',
+    '{"address":{"protocol":"ftp","host":"x"}}',
+    JSON.stringify({ address }),
+  ])('is not there when what was saved is %s', (text) => {
+    expect(parseProfile(text)).toBeNull();
+  });
 });
 
 describe('the last state seen', () => {
   const saved = {
     savedAt: 42,
-    library: { ...emptyLibrary, torrents: new Map([['a1', torrent()], ['b2', torrent({ hash: 'b2' })]]) },
+    library: {
+      ...emptyLibrary,
+      torrents: new Map([
+        ['a1', torrent()],
+        ['b2', torrent({ hash: 'b2' })],
+      ]),
+    },
     pieces: new Map([['a1', uniformMap('full')]]),
   };
 
@@ -34,7 +44,10 @@ describe('the last state seen', () => {
     expect(snapshot?.savedAt).toBe(42);
     expect(snapshot?.library.torrents).toEqual(saved.library.torrents);
     expect([...(snapshot?.pieces.keys() ?? [])]).toEqual(['a1']);
-    expect(snapshot?.pieces.get('a1')).toMatchObject({ list: uniformMap('full').list, detail: null });
+    expect(snapshot?.pieces.get('a1')).toMatchObject({
+      list: uniformMap('full').list,
+      detail: null,
+    });
   });
 
   it('contains nothing that opens the server', () => {

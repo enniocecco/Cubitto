@@ -68,7 +68,10 @@ const untilTorrent = (what: string, test: (torrent: Torrent) => boolean) =>
 /** As the list does: with who has each piece, where the server can tell. */
 async function pieces() {
   const states = await client.pieceStates(film.hash);
-  return mapPieces(states, features.pieceAvailability ? await client.pieceAvailability(film.hash) : null);
+  return mapPieces(
+    states,
+    features.pieceAvailability ? await client.pieceAvailability(film.hash) : null,
+  );
 }
 
 beforeAll(async () => {
@@ -154,7 +157,12 @@ step('adds a torrent without starting it, and leaves a file out', async () => {
   const torrent = await untilTorrent('the new torrent', (item) => item.state === 'stoppedDL');
   expect(statusOf(torrent, Date.now())).toBe('stopped');
   const files = await client.files(film.hash);
-  expect(files.map((file) => file.priority > 0)).toEqual([true, true, true, !features.filePriorities]);
+  expect(files.map((file) => file.priority > 0)).toEqual([
+    true,
+    true,
+    true,
+    !features.filePriorities,
+  ]);
   expect(files[0]).toMatchObject({ name: `${film.name}/film.bin`, firstPiece: 0, lastPiece: 399 });
 });
 
@@ -168,8 +176,9 @@ step('downloads what there is, and knows what nobody has', async () => {
     await post('torrents/addPeers', { hashes: film.hash, peers: peer }).catch(() => null);
     return (await current())?.state === 'downloading';
   });
-  const torrent = await untilTorrent('the pieces there are', (item) =>
-    item.amount_left === lost.length * pieceLength,
+  const torrent = await untilTorrent(
+    'the pieces there are',
+    (item) => item.amount_left === lost.length * pieceLength,
   );
   expect(lacksPieces(torrent, later())).toBe(true);
   const map = await pieces();
@@ -181,8 +190,9 @@ step('stops, and is blocked when it starts again', async () => {
   await client.stop(film.hash);
   await untilTorrent('it to stop', (item) => item.state === 'stoppedDL');
   await client.start(film.hash);
-  await untilTorrent('it to be blocked', (item) =>
-    item.availability > 0 && statusOf(item, later()) === 'blocked',
+  await untilTorrent(
+    'it to be blocked',
+    (item) => item.availability > 0 && statusOf(item, later()) === 'blocked',
   );
 });
 
@@ -224,7 +234,10 @@ step('finishes as soon as someone has the missing pieces', async () => {
 
 step('checks the files again', async () => {
   await client.recheck(film.hash);
-  const torrent = await untilTorrent('the check', (item) => isComplete(item) && !item.state.startsWith('checking'));
+  const torrent = await untilTorrent(
+    'the check',
+    (item) => isComplete(item) && !item.state.startsWith('checking'),
+  );
   expect(statusOf(torrent, Date.now())).toBe('seeding');
 });
 
@@ -259,14 +272,16 @@ step('sees that the film is gone from the disk, and starts over after a check', 
   const torrent = await untilTorrent('the missing file', (item) => item.state === 'missingFiles');
   expect(statusOf(torrent, Date.now())).toBe('missingFiles');
   await client.recheck(film.hash);
-  await untilTorrent('the check to find it missing', (item) =>
-    item.amount_left > 0 && !item.state.startsWith('checking'),
+  await untilTorrent(
+    'the check to find it missing',
+    (item) => item.amount_left > 0 && !item.state.startsWith('checking'),
   );
 });
 
 step('removes a torrent and keeps its files, or deletes them too', async () => {
   const poster = `/downloads/${film.name}/subtitles/it.srt`;
-  const exists = () => docker('exec', home.name, 'sh', '-c', `test -e '${poster}' && echo yes || echo no`);
+  const exists = () =>
+    docker('exec', home.name, 'sh', '-c', `test -e '${poster}' && echo yes || echo no`);
   await client.remove(film.hash, false);
   await until('it to go', async () => (await current()) === undefined);
   expect(exists()).toBe('yes');

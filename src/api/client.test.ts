@@ -39,7 +39,9 @@ const reasonOf = (promise: Promise<unknown>) =>
 const login50 = { body: 'Ok.', headers: { 'set-cookie': 'SID=abc+/=; HttpOnly; path=/' } };
 const login53 = {
   status: 204,
-  headers: { 'set-cookie': 'theme=dark; path=/, QBT_SID_8080=xyz==; HttpOnly; SameSite=Lax; path=/' },
+  headers: {
+    'set-cookie': 'theme=dark; path=/, QBT_SID_8080=xyz==; HttpOnly; SameSite=Lax; path=/',
+  },
 };
 
 describe('signing in', () => {
@@ -63,7 +65,11 @@ describe('signing in', () => {
   it.each([
     ['a wrong password on 5.0', { body: 'Fails.' }, 'credentials'],
     ['a wrong password on 5.3', { status: 401, body: 'Unauthorized' }, 'credentials'],
-    ['too many wrong passwords', { status: 403, body: 'Your IP address has been banned after…' }, 'banned'],
+    [
+      'too many wrong passwords',
+      { status: 403, body: 'Your IP address has been banned after…' },
+      'banned',
+    ],
     ['a web page', { body: '<html>Router</html>' }, 'notQbittorrent'],
     ['another program', { status: 404 }, 'notQbittorrent'],
     ['a move to https', { status: 301, headers: { location: 'https://nas.local/' } }, 'redirected'],
@@ -76,13 +82,18 @@ describe('signing in', () => {
 
   it('refuses a wrong API key without trying again', async () => {
     serve(() => ({ status: 403, body: 'Forbidden' }));
-    await expect(reasonOf(client({ kind: 'apiKey', key: 'qbt_1' }).connect())).resolves.toBe('credentials');
+    await expect(reasonOf(client({ kind: 'apiKey', key: 'qbt_1' }).connect())).resolves.toBe(
+      'credentials',
+    );
     expect(calls).toHaveLength(1);
   });
 
   it('refuses a qBittorrent that is too old, and says which one it found', async () => {
     serve(({ path }) => (path === 'auth/login' ? login50 : { body: '2.9.3' }));
-    await expect(client().connect()).rejects.toMatchObject({ reason: 'unsupported', detail: '2.9.3' });
+    await expect(client().connect()).rejects.toMatchObject({
+      reason: 'unsupported',
+      detail: '2.9.3',
+    });
   });
 
   it('works where the home network needs no password', async () => {
@@ -177,7 +188,9 @@ describe('reading', () => {
   });
 
   it('reads the files with the pieces they cover', async () => {
-    serve(() => ({ body: '[{"index":4,"name":"a/b","size":9,"progress":0.5,"priority":1,"piece_range":[2,3]}]' }));
+    serve(() => ({
+      body: '[{"index":4,"name":"a/b","size":9,"progress":0.5,"priority":1,"piece_range":[2,3]}]',
+    }));
     await expect(client().files('a')).resolves.toEqual([
       { index: 4, name: 'a/b', size: 9, progress: 0.5, priority: 1, firstPiece: 2, lastPiece: 3 },
     ]);
@@ -234,6 +247,8 @@ describe('actions', () => {
 
 it('never puts the address or the password in an error', async () => {
   serve(() => Promise.reject(new TypeError('http://nas.local:8080 admin secret')));
-  const error: unknown = await client().connect().catch((reason: unknown) => reason);
+  const error: unknown = await client()
+    .connect()
+    .catch((reason: unknown) => reason);
   expect(`${String(error)} ${JSON.stringify(error)}`).not.toMatch(/nas|admin|secret/);
 });

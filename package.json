@@ -15,7 +15,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "test:server": "node scripts/server-test.mjs"
+    "test:server": "node scripts/server-test.mjs",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@expo-google-fonts/archivo": "^0.4.2",
@@ -47,6 +48,7 @@
     "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.17",
+    "prettier": "^3.10.3",
     "test-renderer": "^1.0.0",
     "typescript": "~6.0.3"
   },

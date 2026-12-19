@@ -101,13 +101,21 @@ export class QBittorrentClient {
   }
 
   async properties(hash: string): Promise<TorrentProperties> {
-    return readAll(propertiesShape, await this.callJson('torrents/properties', { query: { hash } }));
+    return readAll(
+      propertiesShape,
+      await this.callJson('torrents/properties', { query: { hash } }),
+    );
   }
 
   async files(hash: string): Promise<TorrentFile[]> {
     const raw = await this.callJson('torrents/files', { query: { hash } });
     if (!Array.isArray(raw)) return [];
-    const shape = { name: 'string', size: 'number', progress: 'number', priority: 'number' } as const;
+    const shape = {
+      name: 'string',
+      size: 'number',
+      progress: 'number',
+      priority: 'number',
+    } as const;
     return raw.map((item: unknown, position) => {
       const { index, piece_range } = isRecord(item) ? item : {};
       const range = numbers(piece_range);
@@ -168,13 +176,19 @@ export class QBittorrentClient {
     } else {
       const body = new FormData();
       body.append('torrents', source.content, source.name);
-      const answer = await this.callJson('torrents/parseMetadata', { body, timeout: uploadTimeout });
+      const answer = await this.callJson('torrents/parseMetadata', {
+        body,
+        timeout: uploadTimeout,
+      });
       raw = Array.isArray(answer) ? answer[0] : null;
     }
     const info = isRecord(raw) ? raw.info : null;
     if (!isRecord(info) || typeof info.name !== 'string') return null;
     const files = readList({ path: 'string', length: 'number' }, info.files);
-    const { infohash_v1, infohash_v2 } = readAll({ infohash_v1: 'string', infohash_v2: 'string' }, raw);
+    const { infohash_v1, infohash_v2 } = readAll(
+      { infohash_v1: 'string', infohash_v2: 'string' },
+      raw,
+    );
     return {
       hash: infohash_v1 || infohash_v2,
       name: info.name,
@@ -250,7 +264,8 @@ export class QBittorrentClient {
     if (isDenied(answer)) throw denial(answer);
     // Up to 5.1 a wrong password is still an HTTP success.
     if (answer.text.trim() === 'Fails.') throw new ServerError('credentials');
-    const accepted = answer.status === 204 || (answer.status === 200 && /^(Ok\.)?$/.test(answer.text.trim()));
+    const accepted =
+      answer.status === 204 || (answer.status === 200 && /^(Ok\.)?$/.test(answer.text.trim()));
     if (!accepted) {
       const error = failure(answer);
       throw error.reason === 'refused' ? new ServerError('notQbittorrent', error.detail) : error;
@@ -274,7 +289,8 @@ export class QBittorrentClient {
     if (!action) this.cancellable.add(controller);
 
     const headers: Record<string, string> = {};
-    if (this.credentials.kind === 'apiKey') headers.Authorization = `Bearer ${this.credentials.key}`;
+    if (this.credentials.kind === 'apiKey')
+      headers.Authorization = `Bearer ${this.credentials.key}`;
     else if (this.cookie) headers.Cookie = this.cookie;
     const url = `${this.address}/api/v2/${path}${query ? `?${new URLSearchParams(query)}` : ''}`;
     try {

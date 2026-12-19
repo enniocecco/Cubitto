@@ -4,7 +4,9 @@ const states = (text: string) => [...text].map(Number);
 
 /** "4" full, "0" to "3" quarters; then what happens to the rest of the block. */
 const show = (tiles: string | null) =>
-  readTiles(tiles ?? '').map(({ level, rest }: Tile) => level + { empty: '', arriving: '+', unavailable: '!' }[rest]);
+  readTiles(tiles ?? '').map(
+    ({ level, rest }: Tile) => level + { empty: '', arriving: '+', unavailable: '!' }[rest],
+  );
 
 describe('mapPieces', () => {
   it('always gives 32 blocks for the list and 100 for the detail', () => {

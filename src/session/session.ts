@@ -278,7 +278,9 @@ export class Session {
     try {
       // Asked again after every interruption: the server may come back updated.
       const features = this.state.features ?? featuresOf(await client.connect());
-      const update = await client.mainData(this.state.phase === 'online' ? this.state.library.rid : 0);
+      const update = await client.mainData(
+        this.state.phase === 'online' ? this.state.library.rid : 0,
+      );
       if (this.client !== client) return;
       this.failures = 0;
       for (const hash of update.removedTorrents) this.piecesRead.delete(hash);
@@ -306,7 +308,9 @@ export class Session {
     // One missed answer happens, on a phone: at the second the server is called
     // offline. At the start only a quick failure is worth a second try.
     const isTolerable =
-      phase === 'online' ? !isFinal(failure) : phase === 'connecting' && failure.reason === 'unreachable';
+      phase === 'online'
+        ? !isFinal(failure)
+        : phase === 'connecting' && failure.reason === 'unreachable';
     if (isTolerable && this.failures === 1) return;
     this.save();
     this.set({ phase: 'offline', failure, features: null, isRetrying: false });

@@ -17,7 +17,10 @@ const first = applyUpdate(
   emptyLibrary,
   update({
     full: true,
-    torrents: { a: { name: 'A', state: 'downloading', dlspeed: 10 }, b: { name: 'B', state: 'stoppedDL' } },
+    torrents: {
+      a: { name: 'A', state: 'downloading', dlspeed: 10 },
+      b: { name: 'B', state: 'stoppedDL' },
+    },
     categories: { Film: '/films', ISO: '' },
     totals: { dl_info_speed: 10, free_space_on_disk: 500 },
   }),
@@ -25,7 +28,11 @@ const first = applyUpdate(
 );
 
 it('applies only what changed and leaves the rest alone', () => {
-  const next = applyUpdate(first, update({ rid: 2, torrents: { a: { dlspeed: 20 } }, totals: { dl_info_speed: 20 } }), 200);
+  const next = applyUpdate(
+    first,
+    update({ rid: 2, torrents: { a: { dlspeed: 20 } }, totals: { dl_info_speed: 20 } }),
+    200,
+  );
   expect(next.rid).toBe(2);
   expect(next.torrents.get('a')).toMatchObject({ name: 'A', dlspeed: 20 });
   expect(next.torrents.get('b')).toBe(first.torrents.get('b'));
@@ -33,7 +40,11 @@ it('applies only what changed and leaves the rest alone', () => {
 });
 
 it('removes torrents and categories', () => {
-  const next = applyUpdate(first, update({ removedTorrents: ['a'], removedCategories: ['ISO'] }), 200);
+  const next = applyUpdate(
+    first,
+    update({ removedTorrents: ['a'], removedCategories: ['ISO'] }),
+    200,
+  );
   expect([...next.torrents.keys()]).toEqual(['b']);
   expect(next.categories).toEqual({ Film: '/films' });
 });

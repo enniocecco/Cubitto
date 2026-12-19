@@ -15,7 +15,12 @@ export const docker = (...args: string[]) =>
   execFileSync('docker', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 export const addressInside = (server: Server) =>
-  docker('inspect', '--format', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}', server.name);
+  docker(
+    'inspect',
+    '--format',
+    '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}',
+    server.name,
+  );
 
 /** Puts files in the folder where the server saves its downloads. */
 export function copyToDownloads(server: Server, files: { name: string; content: Buffer }[]): void {

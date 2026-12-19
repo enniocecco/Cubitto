@@ -87,9 +87,7 @@ export type NewTorrent = {
 };
 
 export type TorrentSource =
-  | { kind: 'magnet'; link: string }
-  | { kind: 'file'; name: string; content: Blob };
+  { kind: 'magnet'; link: string } | { kind: 'file'; name: string; content: Blob };
 
 export type Credentials =
-  | { kind: 'password'; username: string; password: string }
-  | { kind: 'apiKey'; key: string };
+  { kind: 'password'; username: string; password: string } | { kind: 'apiKey'; key: string };

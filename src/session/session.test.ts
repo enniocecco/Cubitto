@@ -12,7 +12,10 @@ const profile: Profile = {
   credentials: { kind: 'password', username: 'admin', password: 'secret' },
 };
 
-const mainData = (torrents: Record<string, Partial<TorrentFields>> = {}, changes: Partial<MainData> = {}): MainData => ({
+const mainData = (
+  torrents: Record<string, Partial<TorrentFields>> = {},
+  changes: Partial<MainData> = {},
+): MainData => ({
   rid: 1,
   full: false,
   torrents,
@@ -79,7 +82,10 @@ describe('at the start', () => {
     const library = { ...first.getState().library, torrents: new Map([['a1', torrent()]]) };
     const client = fakeClient();
     client.connect.mockReturnValue(new Promise(() => {}));
-    const { session } = await started(client, fakeStorage(profile, { savedAt: 5, library, pieces: new Map() }));
+    const { session } = await started(
+      client,
+      fakeStorage(profile, { savedAt: 5, library, pieces: new Map() }),
+    );
     expect(session.getState()).toMatchObject({ phase: 'connecting', updatedAt: 5 });
     expect(session.getState().library.torrents.size).toBe(1);
   });
@@ -247,7 +253,10 @@ describe('pieces', () => {
     session.setVisible(['half']);
     await seconds(0);
     expect(client.pieceStates.mock.calls).toEqual([['half']]);
-    expect(readTiles(session.getState().pieces.get('half')?.list ?? '')[0]).toEqual({ level: 4, rest: 'empty' });
+    expect(readTiles(session.getState().pieces.get('half')?.list ?? '')[0]).toEqual({
+      level: 4,
+      rest: 'empty',
+    });
   });
 
   it('does not ask for what it can tell by itself', async () => {
@@ -289,7 +298,10 @@ describe('pieces', () => {
   });
 
   it('asks who has the pieces only when some seem to be missing for everyone', async () => {
-    const { session, client } = await withTorrents(halfway, torrent({ hash: 'stuck', state: 'stalledDL', availability: 0.5 }));
+    const { session, client } = await withTorrents(
+      halfway,
+      torrent({ hash: 'stuck', state: 'stalledDL', availability: 0.5 }),
+    );
     session.setVisible(['half', 'stuck']);
     await seconds(0);
     expect(client.pieceAvailability.mock.calls).toEqual([['stuck']]);
@@ -300,7 +312,9 @@ describe('pieces', () => {
   it('does not ask who has the pieces to a server that cannot tell', async () => {
     const client = fakeClient();
     client.connect.mockResolvedValue([2, 11, 2]);
-    client.mainData.mockResolvedValue(mainData({ stuck: torrent({ state: 'stalledDL', availability: 0.5 }) }));
+    client.mainData.mockResolvedValue(
+      mainData({ stuck: torrent({ state: 'stalledDL', availability: 0.5 }) }),
+    );
     const { session } = await started(client);
     session.setVisible(['stuck']);
     await seconds(0);

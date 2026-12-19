@@ -1,4 +1,14 @@
-import { amount, duration, integer, percent, progressOf, ratio, size, speed, type NumberStyle } from './format';
+import {
+  amount,
+  duration,
+  integer,
+  percent,
+  progressOf,
+  ratio,
+  size,
+  speed,
+  type NumberStyle,
+} from './format';
 
 const en: NumberStyle = { decimal: '.', thousands: ',', time: ['d', 'h', 'min', 's'] };
 const it_: NumberStyle = { decimal: ',', thousands: '.', time: ['g', 'h', 'min', 's'] };
