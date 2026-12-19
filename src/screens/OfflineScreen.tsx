@@ -116,8 +116,11 @@ function FailureCard({ address, failure, updatedAt, isRetrying }: FailureCardPro
   const now = useNow();
   const profile = useSession().getProfile();
   const { verdict, reason, advice } = explain(address, failure, profile, strings);
+  // With no-break spaces it goes to the next line as a whole.
   const lastContact =
-    updatedAt === null ? null : strings.offline.lastContact(ageOf(updatedAt, now, strings));
+    updatedAt === null
+      ? null
+      : strings.offline.lastContact(ageOf(updatedAt, now, strings)).replace(/ /g, '\u00A0');
   return (
     <Card style={[styles.failure, { borderColor: theme.errorBorder }]}>
       <View style={styles.failureTop}>
