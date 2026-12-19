@@ -124,7 +124,7 @@ export const it: Strings = {
     missingText: (folder, host) =>
       `Non sono più in ${folder} su ${host}. Se li rimetti lì la verifica li ritrova, altrimenti li scarica di nuovo.`,
     errorTitle: 'qBittorrent ha segnalato un errore',
-    errorText: 'All’app non dice quale: il motivo è nel suo registro, sul server.',
+    errorText: 'Il motivo è nel suo registro, sul server.',
     staleTitle: (host) => `${host} non risponde`,
     staleText: (age) => `Questo è ciò che diceva ${age}.`,
     goneTitle: 'Questo torrent non c’è più sul server',

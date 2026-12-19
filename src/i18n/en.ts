@@ -128,7 +128,7 @@ export const en = {
     missingText: (folder: string, host: string) =>
       `They are no longer in ${folder} on ${host}. Put them back and the check will find them, otherwise it downloads them again.`,
     errorTitle: 'qBittorrent reported an error',
-    errorText: 'It does not tell the app which one: the reason is in its log, on the server.',
+    errorText: 'The reason is in its log, on the server.',
     staleTitle: (host: string) => `${host} is not answering`,
     staleText: (age: string) => `This is what it said ${age}.`,
     goneTitle: 'This torrent is no longer on the server',

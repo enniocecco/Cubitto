@@ -92,7 +92,7 @@ With HTTPS the phone must trust the certificate. A self-signed one is refused, a
 - One server at a time. You can change it, but not keep two.
 - No notifications: with the app closed, nothing tells you that a download is over.
 - The app does not change the priority of files already added, categories or any setting of qBittorrent besides the alternative limits.
-- When a torrent has an error, qBittorrent writes the reason in its log and not in the API. The app can only send you there.
+- When a torrent has an error, qBittorrent does not give the reason with it, only in its log. The app does not read the log: it sends you there.
 - If qBittorrent runs in Docker, publish the same port it listens on inside: it refuses requests that carry another one.
 - After you sign in, the phone may offer to save the password in its own password manager. That is the system, not Cubitto.
 - It is portrait only, and drawn for phones.
