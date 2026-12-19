@@ -1,14 +1,7 @@
 import { memo } from 'react';
 import { Animated, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import {
-  detailTiles,
-  listTiles,
-  readTiles,
-  type Rest,
-  type Tile,
-  type Tiles,
-} from '@/domain/pieces';
+import { detailTiles, listTiles, readTiles, type Tile, type Tiles } from '@/domain/pieces';
 import type { Tone } from '@/domain/status';
 
 import { usePulse } from './motion';
@@ -82,9 +75,11 @@ export function Block({ tile, tone, index, style }: BlockProps) {
   const theme = useTheme();
   const { base } = theme.tones[tone];
   if (tile.level === 4) return <View style={[style, { backgroundColor: base }]} />;
+  const isUnavailable = tile.rest === 'unavailable';
   return (
-    <View style={[style, styles.clipped, restStyle(theme, tone, tile.rest)]}>
+    <View style={[style, styles.clipped, { backgroundColor: theme.pieceEmpty }]}>
       {tile.rest === 'arriving' && <Arriving color={theme.tones[tone].bright} index={index} />}
+      {isUnavailable && <View style={[StyleSheet.absoluteFill, lostStyle(theme, tone, style)]} />}
       {tile.level > 0 && (
         <View style={[styles.onDisk, { height: `${tile.level * 25}%`, backgroundColor: base }]} />
       )}
@@ -92,13 +87,18 @@ export function Block({ tile, tone, index, style }: BlockProps) {
   );
 }
 
-function restStyle(theme: Theme, tone: Tone, rest: Rest): ViewStyle {
-  if (rest !== 'unavailable') return { backgroundColor: theme.pieceEmpty };
+/** The outline is drawn inside: as a border of the block, it would make it wider than the others. */
+function lostStyle(theme: Theme, tone: Tone, { borderRadius }: ViewStyle): ViewStyle {
   if (tone === 'error') {
-    return { backgroundColor: theme.pieceLost, borderColor: theme.pieceLostBorder, borderWidth: 1 };
+    return {
+      borderRadius,
+      borderWidth: 1,
+      borderColor: theme.pieceLostBorder,
+      backgroundColor: theme.pieceLost,
+    };
   }
   const { base, tint } = theme.tones.stall;
-  return { backgroundColor: tint, borderColor: base, borderWidth: 1.5 };
+  return { borderRadius, borderWidth: 1.5, borderColor: base, backgroundColor: tint };
 }
 
 function Arriving({ color, index }: { color: string; index: number }) {
