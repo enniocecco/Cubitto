@@ -74,14 +74,13 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
       access === 'apiKey'
         ? { kind: 'apiKey', key: apiKey.trim() }
         : { kind: 'password', username: username.trim(), password };
+    const profile = { address, credentials };
     try {
-      await session.connect({ address, credentials });
+      await session.connect(profile);
     } catch (error) {
       // The server has its own errors. What is left is the phone, that could not save.
       const isServer = error instanceof ServerError;
-      return setProblem(
-        isServer ? messageFor(error, access === 'apiKey', strings) : connect.keychainFailed,
-      );
+      return setProblem(isServer ? messageFor(error, profile, strings) : connect.keychainFailed);
     }
     toast(connect.connected(shortName(address)));
     onConnected?.();

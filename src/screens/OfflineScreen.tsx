@@ -8,6 +8,7 @@ import { inOrder, statusOf, toneOf } from '@/domain/status';
 import type { Torrent } from '@/domain/library';
 import { ageOf, useStrings, type Strings } from '@/i18n';
 import { useSession, useSessionState } from '@/session/react';
+import type { Profile } from '@/session/storage';
 import { Key } from '@/ui/Key';
 import { Card, Dock, Dot, TopBar } from '@/ui/layout';
 import { Mark } from '@/ui/Mark';
@@ -113,8 +114,8 @@ function FailureCard({ address, failure, updatedAt, isRetrying }: FailureCardPro
   const theme = useTheme();
   const strings = useStrings();
   const now = useNow();
-  const usesApiKey = useSession().getProfile()?.credentials.kind === 'apiKey';
-  const { verdict, reason, advice } = explain(address, failure, usesApiKey, strings);
+  const profile = useSession().getProfile();
+  const { verdict, reason, advice } = explain(address, failure, profile, strings);
   const lastContact =
     updatedAt === null ? null : strings.offline.lastContact(ageOf(updatedAt, now, strings));
   return (
@@ -155,12 +156,12 @@ function FailureCard({ address, failure, updatedAt, isRetrying }: FailureCardPro
 function explain(
   address: ServerAddress,
   failure: ServerError,
-  usesApiKey: boolean,
+  profile: Profile | null,
   strings: Strings,
 ): { verdict: string; reason: string; advice: ReactNode[] } {
   const { offline } = strings;
   if (failure.reason !== 'unreachable' && failure.reason !== 'timeout') {
-    const { title, text } = messageFor(failure, usesApiKey, strings);
+    const { title, text } = messageFor(failure, profile, strings);
     const isOut = ['credentials', 'banned', 'addressRefused'].includes(failure.reason);
     return {
       verdict: isOut ? offline.notAllowed : offline.changed,
@@ -174,6 +175,7 @@ function explain(
     <WithCode key="port" {...offline.checkPort} code={port} />,
     <WithCode key="host" {...offline.checkHost} code={shortName(address)} />,
   ];
+  if (address.protocol === 'https') advice.push(offline.checkCertificate);
   if (Platform.OS === 'ios') advice.push(offline.checkPermission);
   return {
     verdict: offline.notAnswering,

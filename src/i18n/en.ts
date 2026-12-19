@@ -227,6 +227,8 @@ export const en = {
       title: 'The server does not answer',
       text: 'Check the address and the port, and that the phone is on the same network or has the VPN on.',
     },
+    unreachableHttps:
+      'With HTTPS the phone must trust the certificate: a self-signed one is refused.',
     unreachableIos:
       'On iPhone, Cubitto also needs the local network: Settings › Privacy & Security › Local Network.',
     timeout: {
@@ -275,6 +277,7 @@ export const en = {
     checkNetwork: 'Are you on the home Wi-Fi, or is the VPN on?',
     checkPort: { before: 'Is the qBittorrent Web UI on, on port ', after: '?' },
     checkHost: { before: 'Is the address of the server still ', after: '?' },
+    checkCertificate: 'Is the HTTPS certificate still valid?',
     checkPermission:
       'May Cubitto use the local network? Settings › Privacy & Security › Local Network.',
     saved: 'Last saved state',

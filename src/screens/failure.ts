@@ -2,20 +2,26 @@ import { Platform } from 'react-native';
 
 import { ServerError } from '@/api/errors';
 import type { Strings } from '@/i18n';
+import type { Profile } from '@/session/storage';
 
 export type Message = { title: string; text: string };
 
 /** What to tell the user about something that went wrong, and what they can do about it. */
-export function messageFor(error: unknown, usesApiKey: boolean, strings: Strings): Message {
+export function messageFor(error: unknown, profile: Profile | null, strings: Strings): Message {
   const { failure } = strings;
   if (!(error instanceof ServerError)) return { title: failure.generic, text: '' };
   switch (error.reason) {
     case 'unreachable': {
       const { title, text } = failure.unreachable;
-      return { title, text: Platform.OS === 'ios' ? `${text} ${failure.unreachableIos}` : text };
+      const more = [
+        // The phone does not say that it refused a certificate: it only fails.
+        profile?.address.protocol === 'https' && failure.unreachableHttps,
+        Platform.OS === 'ios' && failure.unreachableIos,
+      ];
+      return { title, text: [text, ...more].filter(Boolean).join(' ') };
     }
     case 'credentials':
-      return usesApiKey ? failure.credentialsKey : failure.credentials;
+      return profile?.credentials.kind === 'apiKey' ? failure.credentialsKey : failure.credentials;
     case 'redirected': {
       const address = withoutApiPath(error.detail);
       return address ? failure.redirected(address) : failure.redirectedUnknown;

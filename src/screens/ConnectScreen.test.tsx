@@ -61,6 +61,7 @@ it.each([
   ['banned', 'The server is ignoring this phone'],
   ['timeout', 'The server takes too long'],
   ['unsupported', 'This qBittorrent is too old'],
+  ['addressRefused', 'qBittorrent refuses this address'],
 ] as const)('explains a failure: %s', async (reason, title) => {
   const { client, storage } = await renderScreen(connect, firstTime());
   client.connect.mockRejectedValue(new ServerError(reason));
@@ -69,6 +70,19 @@ it.each([
   expect(screen.getByRole('alert')).toHaveTextContent(title, { exact: false });
   expect(storage.saveProfile).not.toHaveBeenCalled();
   expect(onConnected).not.toHaveBeenCalled();
+});
+
+it('speaks of the certificate only to who uses HTTPS', async () => {
+  const { client } = await renderScreen(connect, firstTime());
+  client.connect.mockRejectedValue(new ServerError('unreachable'));
+  await fillIn();
+  await submit();
+  await seconds(1); // It tries twice.
+  expect(screen.getByRole('alert')).not.toHaveTextContent(/certificate/);
+  await fillIn('https://nas.example/qbt/');
+  await submit();
+  await seconds(1);
+  expect(screen.getByRole('alert')).toHaveTextContent(/certificate/);
 });
 
 it('suggests the port when it was not written', async () => {

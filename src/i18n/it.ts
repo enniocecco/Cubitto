@@ -222,6 +222,8 @@ export const it: Strings = {
       title: 'Il server non risponde',
       text: 'Controlla l’indirizzo e la porta, e che il telefono sia sulla stessa rete o abbia la VPN attiva.',
     },
+    unreachableHttps:
+      'Con HTTPS il telefono deve riconoscere il certificato: uno autofirmato viene rifiutato.',
     unreachableIos:
       'Su iPhone, Cubitto deve anche poter usare la rete locale: Impostazioni › Privacy e sicurezza › Rete locale.',
     timeout: {
@@ -270,6 +272,7 @@ export const it: Strings = {
     checkNetwork: 'Sei sulla rete Wi-Fi di casa o con la VPN attiva?',
     checkPort: { before: 'L’interfaccia web di qBittorrent è attiva sulla porta ', after: '?' },
     checkHost: { before: 'L’indirizzo del server è rimasto ', after: '?' },
+    checkCertificate: 'Il certificato HTTPS è ancora valido?',
     checkPermission:
       'Cubitto può usare la rete locale? Impostazioni › Privacy e sicurezza › Rete locale.',
     saved: 'Ultimo stato salvato',

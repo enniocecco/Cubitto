@@ -23,8 +23,7 @@ export function useAttempt() {
         toast(success);
         return true;
       } catch (error) {
-        const usesApiKey = session.getProfile()?.credentials.kind === 'apiKey';
-        toast(messageFor(error, usesApiKey, strings).title);
+        toast(messageFor(error, session.getProfile(), strings).title);
         return false;
       }
     },
