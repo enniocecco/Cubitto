@@ -68,4 +68,4 @@ function Screens() {
   );
 }
 
-const fromBelow = { presentation: 'fullScreenModal', animation: 'slide_from_bottom' } as const;
+const fromBelow = { animation: 'slide_from_bottom' } as const;
