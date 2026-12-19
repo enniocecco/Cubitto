@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "Cubitto",
+    "slug": "cubitto",
+    "version": "1.0.0",
+    "scheme": "cubitto",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "platforms": ["ios", "android"],
+    "locales": {
+      "en": "./locales/en.json",
+      "it": "./locales/it.json"
+    },
+    "ios": {
+      "bundleIdentifier": "it.enniocecco.cubitto",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        },
+        "NSLocalNetworkUsageDescription": "Cubitto talks to the qBittorrent server on your network, and to nothing else."
+      }
+    },
+    "android": {
+      "package": "it.enniocecco.cubitto",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#F2EDE2",
+        "foregroundImage": "./assets/icon-android.png",
+        "monochromeImage": "./assets/icon-android-mono.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-localization",
+        { "supportedLocales": { "ios": ["en", "it"], "android": ["en", "it"] } }
+      ],
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 120,
+          "backgroundColor": "#F2EDE2",
+          "dark": {
+            "image": "./assets/splash-dark.png",
+            "backgroundColor": "#171613"
+          }
+        }
+      ],
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSLocalNetworkUsageDescription": "Cubitto parla con il server qBittorrent della tua rete, e con nient'altro."
+  }
+}
