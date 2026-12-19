@@ -22,10 +22,10 @@ function WhenOffline() {
   ) : null;
 }
 
-async function offline(reason: FailureReason) {
+async function offline(reason: FailureReason, saved = profile) {
   const client = fakeClient();
   client.connect.mockRejectedValue(new ServerError(reason));
-  const storage = fakeStorage(profile, {
+  const storage = fakeStorage(saved, {
     savedAt: now - 12 * 60_000,
     library: { ...emptyLibrary, torrents: new Map([['a1', torrent({ name: 'Debian' })]]) },
     pieces: new Map([['a1', uniformMap('empty')]]),
@@ -76,4 +76,10 @@ it('does not insist with a password that is refused', async () => {
   expect(client.connect).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: 'Update the access' }));
   expect(onServer).toHaveBeenCalledTimes(1);
+});
+
+it('speaks of the API key to those who use one', async () => {
+  await offline('credentials', { ...profile, credentials: { kind: 'apiKey', key: 'qbt_old' } });
+  expect(screen.getByText(/^The API key is wrong/)).toBeOnTheScreen();
+  expect(screen.queryByText(/password/)).toBeNull();
 });

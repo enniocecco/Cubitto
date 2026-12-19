@@ -113,7 +113,8 @@ function FailureCard({ address, failure, updatedAt, isRetrying }: FailureCardPro
   const theme = useTheme();
   const strings = useStrings();
   const now = useNow();
-  const { verdict, reason, advice } = explain(address, failure, strings);
+  const usesApiKey = useSession().getProfile()?.credentials.kind === 'apiKey';
+  const { verdict, reason, advice } = explain(address, failure, usesApiKey, strings);
   const lastContact =
     updatedAt === null ? null : strings.offline.lastContact(ageOf(updatedAt, now, strings));
   return (
@@ -154,11 +155,12 @@ function FailureCard({ address, failure, updatedAt, isRetrying }: FailureCardPro
 function explain(
   address: ServerAddress,
   failure: ServerError,
+  usesApiKey: boolean,
   strings: Strings,
 ): { verdict: string; reason: string; advice: ReactNode[] } {
   const { offline } = strings;
   if (failure.reason !== 'unreachable' && failure.reason !== 'timeout') {
-    const { title, text } = messageFor(failure, false, strings);
+    const { title, text } = messageFor(failure, usesApiKey, strings);
     const isOut = failure.reason === 'credentials' || failure.reason === 'banned';
     return {
       verdict: isOut ? offline.notAllowed : offline.changed,
