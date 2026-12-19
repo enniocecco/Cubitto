@@ -54,6 +54,10 @@ it('tries again when asked, and by itself', async () => {
   client.connect.mockClear();
   await fireEvent.press(screen.getByRole('button', { name: 'Try again now' }));
   expect(client.connect).toHaveBeenCalledTimes(1);
+  // The refusal came at once, but whoever pressed the key has to see it at work.
+  expect(screen.getByRole('button', { name: 'Trying nas.local…' })).toBeBusy();
+  await seconds(1);
+  expect(screen.getByRole('button', { name: 'Try again now' })).toBeEnabled();
   await seconds(10);
   expect(client.connect).toHaveBeenCalledTimes(2);
 

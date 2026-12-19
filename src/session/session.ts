@@ -55,6 +55,8 @@ const retryEvery = 10_000;
 const readPiecesEvery = 5_000;
 const readingsAtOnce = 3;
 const saveEvery = 30_000;
+/** A refusal takes an instant: without it, the key that tries again would seem dead. */
+const retryIsSeenFor = 600;
 /** The server applies an action in a moment, but tells about it at its own pace. */
 const patienceForEffect = 6_000;
 
@@ -94,6 +96,7 @@ export class Session {
   private client: Client | null = null;
   private failures = 0;
   private savedAt = 0;
+  private retriedAt = 0;
 
   private visible: readonly string[] = [];
   private focused: string | null = null;
@@ -209,7 +212,10 @@ export class Session {
 
   /** Asks now instead of waiting for the next turn. */
   refresh(): void {
-    if (this.state.phase === 'offline') this.set({ isRetrying: true });
+    if (this.state.phase === 'offline') {
+      this.retriedAt = this.now();
+      this.set({ isRetrying: true });
+    }
     this.endPause?.();
   }
 
@@ -297,8 +303,10 @@ export class Session {
       if (this.now() - this.savedAt >= saveEvery) this.save();
     } catch (error) {
       if (this.client !== client) return;
-      if (error instanceof Cancelled) this.set({ isRetrying: false });
-      else this.fail(error instanceof ServerError ? error : new ServerError('unreachable'));
+      if (error instanceof Cancelled) return this.set({ isRetrying: false });
+      if (this.state.isRetrying) await wait(this.retriedAt + retryIsSeenFor - this.now());
+      if (this.client !== client) return;
+      this.fail(error instanceof ServerError ? error : new ServerError('unreachable'));
     }
   }
 
