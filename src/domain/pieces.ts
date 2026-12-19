@@ -20,7 +20,8 @@ export type Tiles = string;
 
 export type PieceMap = {
   list: Tiles;
-  detail: Tiles;
+  /** Null when only the list is known, as in what is saved on the phone. */
+  detail: Tiles | null;
   total: number;
   have: number;
   arriving: number;
