@@ -91,10 +91,10 @@ export function serializeSnapshot(address: ServerAddress, snapshot: Snapshot): s
     address,
     savedAt: snapshot.savedAt,
     totals: snapshot.library.totals,
-    torrents: [...snapshot.library.torrents.values()].map((torrent) => ({
-      ...torrent,
-      tiles: snapshot.pieces.get(torrent.hash)?.list,
-    })),
+    torrents: [...snapshot.library.torrents.values()].map((torrent) => {
+      const { list: tiles, unavailable } = snapshot.pieces.get(torrent.hash) ?? {};
+      return { ...torrent, tiles, unavailable };
+    }),
   });
 }
 
@@ -109,14 +109,19 @@ export function parseSnapshot(text: string, address: ServerAddress): Snapshot | 
   const pieces = new Map<string, PieceMap>();
   for (const item of raw.torrents as unknown[]) {
     if (!isRecord(item) || typeof item.hash !== 'string') continue;
-    const { hash, searchingSince, tiles } = item;
+    const { hash, searchingSince, tiles, unavailable } = item;
     torrents.set(hash, {
       ...readAll(torrentShape, item),
       hash,
       searchingSince: typeof searchingSince === 'number' ? searchingSince : null,
     });
     if (typeof tiles === 'string') {
-      pieces.set(hash, { ...uniformMap('empty'), list: tiles, detail: null });
+      pieces.set(hash, {
+        ...uniformMap('empty'),
+        list: tiles,
+        detail: null,
+        unavailable: typeof unavailable === 'number' ? unavailable : null,
+      });
     }
   }
   return {

@@ -36,7 +36,7 @@ describe('the last state seen', () => {
         ['b2', torrent({ hash: 'b2' })],
       ]),
     },
-    pieces: new Map([['a1', uniformMap('full')]]),
+    pieces: new Map([['a1', { ...uniformMap('full'), unavailable: 3 }]]),
   };
 
   it('comes back with the torrents and the blocks of the list', () => {
@@ -47,6 +47,7 @@ describe('the last state seen', () => {
     expect(snapshot?.pieces.get('a1')).toMatchObject({
       list: uniformMap('full').list,
       detail: null,
+      unavailable: 3,
     });
   });
 
