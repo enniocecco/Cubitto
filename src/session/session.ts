@@ -323,8 +323,9 @@ export class Session {
     if (!client || this.isReadingPieces || !this.canRead()) return;
     this.isReadingPieces = true;
     try {
-      const queue = [...new Set([this.focused, ...this.visible])]
-        .map((hash) => (hash === null ? undefined : this.state.library.torrents.get(hash)))
+      // The open torrent covers the list.
+      const queue = (this.focused === null ? this.visible : [this.focused])
+        .map((hash) => this.state.library.torrents.get(hash))
         .filter((torrent) => torrent !== undefined)
         .filter((torrent) => this.hasNewPieces(torrent));
       const reader = async () => {
