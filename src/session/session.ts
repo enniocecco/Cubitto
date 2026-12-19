@@ -101,7 +101,7 @@ export class Session {
   private visible: readonly string[] = [];
   private focused: string | null = null;
   /** What each piece map was made from, to know when it is worth reading again. */
-  private readonly piecesRead = new Map<string, { from: string; at: number }>();
+  private readonly piecesRead = new Map<string, { from: string; isLacking: boolean; at: number }>();
   private isReadingPieces = false;
 
   private isForeground = true;
@@ -355,6 +355,8 @@ export class Session {
     const last = this.piecesRead.get(torrent.hash);
     if (!last) return true;
     if (last.from === signature(torrent, this.now())) return false;
+    // The card already says that pieces are missing: it is time to show which ones.
+    if (!last.isLacking && lacksPieces(torrent, this.now())) return true;
     const distance = torrent.hash === this.focused ? refreshEvery : readPiecesEvery;
     return this.now() - last.at >= distance;
   }
@@ -362,6 +364,7 @@ export class Session {
   private async readPiecesOf(torrent: Torrent, client: Client): Promise<void> {
     const { hash } = torrent;
     const from = signature(torrent, this.now());
+    const isLacking = lacksPieces(torrent, this.now());
     let map = knownPieces(torrent, this.now());
     if (!map) {
       try {
@@ -373,7 +376,7 @@ export class Session {
       }
     }
     if (this.client !== client || !this.state.library.torrents.has(hash)) return;
-    this.piecesRead.set(hash, { from, at: this.now() });
+    this.piecesRead.set(hash, { from, isLacking, at: this.now() });
     this.set({ pieces: new Map(this.state.pieces).set(hash, map) });
   }
 

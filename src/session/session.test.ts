@@ -260,6 +260,18 @@ describe('pieces', () => {
     expect(session.getState().pieces.get('half')?.unavailable).toBeNull();
   });
 
+  it('finds out at once which pieces are missing when a torrent gets stuck', async () => {
+    const { session, client } = await withTorrents(
+      torrent({ hash: 'a', state: 'stalledDL', availability: 1.5 }),
+    );
+    session.setVisible(['a']);
+    await seconds(0);
+    expect(client.pieceAvailability).not.toHaveBeenCalled();
+    client.mainData.mockResolvedValue(mainData({ a: { availability: 0.5 } }));
+    await seconds(2);
+    expect(client.pieceAvailability).toHaveBeenCalledTimes(1);
+  });
+
   it('does not ask who has the pieces to a server that cannot tell', async () => {
     const client = fakeClient();
     client.connect.mockResolvedValue([2, 11, 2]);
