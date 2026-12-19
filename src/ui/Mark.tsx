@@ -77,23 +77,23 @@ function Assembling({ isActive, delay, children }: AssemblingProps) {
   const isStill = useReducedMotion();
   const [progress] = useState(() => new Animated.Value(1));
   useEffect(() => {
-    if (!isActive || isStill) {
-      progress.setValue(1);
-      return;
-    }
-    progress.setValue(0);
-    const step = { duration: 520, easing: Easing.bezier(0.22, 1, 0.36, 1), useNativeDriver: true };
-    const loop = Animated.sequence([
-      Animated.delay(delay),
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(progress, { ...step, toValue: 1 }),
-          Animated.timing(progress, { ...step, toValue: 0 }),
-        ]),
-      ),
-    ]);
-    loop.start();
-    return () => loop.stop();
+    const slide = (toValue: number) =>
+      Animated.timing(progress, {
+        toValue,
+        duration: 520,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        useNativeDriver: true,
+      });
+    const animation =
+      isActive && !isStill
+        ? Animated.sequence([
+            Animated.delay(delay),
+            Animated.loop(Animated.sequence([slide(0), slide(1)])),
+          ])
+        : // Back in place from wherever it was.
+          slide(1);
+    animation.start();
+    return () => animation.stop();
   }, [isActive, isStill, delay, progress]);
 
   const opacity = progress.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] });
