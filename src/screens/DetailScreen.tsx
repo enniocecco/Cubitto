@@ -100,6 +100,7 @@ function Contents({ torrent, isLive, isGone }: ContentsProps) {
 
   const status = statusOf(torrent, now);
   const tone = toneOf(status);
+  const isBroken = tone === 'error';
   const action = mainActionOf(status) === 'start' ? 'start' : 'stop';
   const host = address?.host ?? '';
   const warning = warningOf(
@@ -125,18 +126,23 @@ function Contents({ torrent, isLive, isGone }: ContentsProps) {
           </Txt>
         </View>
         <View style={styles.actions}>
-          <Key
-            title={strings.actions[action]}
-            icon={actionIcons[action]}
-            look={action === 'start' ? 'primary' : 'plain'}
-            onPress={() => runAction(torrent, action)}
-            disabled={!canAct}
-            isBusy={isBusy}
-            style={styles.grow}
-          />
+          {/* On a broken torrent it changes nothing: qBittorrent answers yes and leaves it as it is. */}
+          {!isBroken && (
+            <Key
+              title={strings.actions[action]}
+              icon={actionIcons[action]}
+              look={action === 'start' ? 'primary' : 'plain'}
+              onPress={() => runAction(torrent, action)}
+              disabled={!canAct}
+              isBusy={isBusy}
+              style={styles.grow}
+            />
+          )}
           <Key
             title={strings.actions.recheck}
             icon="check"
+            look={isBroken ? 'primary' : 'plain'}
+            style={isBroken && styles.grow}
             onPress={() => runAction(torrent, 'recheck')}
             disabled={!canAct || status === 'checking' || status === 'metadata'}
             isBusy={isBusy}
@@ -424,7 +430,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 40, gap: 12 },
   head: { gap: 5 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2, minHeight: 46 },
   pieces: { padding: 12 },
   panelHead: {
     flexDirection: 'row',

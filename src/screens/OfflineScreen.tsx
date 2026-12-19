@@ -4,7 +4,7 @@ import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { requestTimeout } from '@/api/client';
 import type { ServerError } from '@/api/errors';
 import { portOf, shortName, type ServerAddress } from '@/domain/address';
-import { inOrder, statusOf } from '@/domain/status';
+import { inOrder, statusOf, toneOf } from '@/domain/status';
 import type { Torrent } from '@/domain/library';
 import { ageOf, useStrings, type Strings } from '@/i18n';
 import { useSession, useSessionState } from '@/session/react';
@@ -219,7 +219,9 @@ function SavedCard({ torrent, savedAt }: { torrent: Torrent; savedAt: number }) 
   const theme = useTheme();
   const strings = useStrings();
   const pieces = useSessionState((state) => state.pieces.get(torrent.hash));
-  const { lead, rest, foot } = cardText(torrent, statusOf(torrent, savedAt), pieces, strings);
+  const status = statusOf(torrent, savedAt);
+  const isBroken = toneOf(status) === 'error';
+  const { lead, rest, foot } = cardText(torrent, status, pieces, strings);
   return (
     <View
       accessible
@@ -229,10 +231,11 @@ function SavedCard({ torrent, savedAt }: { torrent: Torrent; savedAt: number }) 
         {torrent.name}
       </Txt>
       <Txt size={12} color="ink3">
-        {[lead, rest, foot.join('')].filter(Boolean).join(' · ')}
+        {/* For a broken one it is the action to take, and here there is none. */}
+        {[lead, rest, isBroken ? '' : foot.join('')].filter(Boolean).join(' · ')}
       </Txt>
       <View style={styles.strip}>
-        <PieceStrip tiles={pieces?.list ?? null} tone="pause" />
+        <PieceStrip tiles={pieces?.list ?? null} tone={isBroken ? 'error' : 'pause'} />
       </View>
     </View>
   );

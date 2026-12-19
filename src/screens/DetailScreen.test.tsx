@@ -73,6 +73,16 @@ it('says so also when the server does not tell which ones', async () => {
   expect(client.pieceAvailability).not.toHaveBeenCalled();
 });
 
+it('offers only the check when the files are missing', async () => {
+  const { client } = await renderScreen(detail, { client: server({ state: 'missingFiles' }) });
+  await seconds(0);
+  expect(screen.getByText(/They are no longer in \/downloads on nas\.local/)).toBeOnTheScreen();
+  expect(screen.getByLabelText('Sintel.mp4, Missing from the disk')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Check' }));
+  expect(client.recheck).toHaveBeenCalledWith('s');
+});
+
 it.each([
   ['Remove, keep the files', false],
   ['Delete the files too · 500 kB', true],
