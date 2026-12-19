@@ -53,6 +53,18 @@ it('shows the pieces, the numbers and the files', async () => {
   expect(screen.getByText('1 left out')).toBeOnTheScreen();
 });
 
+it.each([
+  [320, 'Each block is about 3 pieces'],
+  [120, null],
+])('says what a block stands for: %i pieces', async (total, text) => {
+  const client = server();
+  client.pieceStates.mockResolvedValue(new Array(total).fill(2));
+  await renderScreen(detail, { client });
+  await seconds(2);
+  if (text) expect(screen.getByText(text)).toBeOnTheScreen();
+  else expect(screen.queryByText(/^Each block/)).toBeNull();
+});
+
 it('does not count the files of a magnet link before it knows them', async () => {
   const client = server({ state: 'metaDL', size: 0, progress: 0 });
   client.files.mockResolvedValue([]);

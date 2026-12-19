@@ -91,6 +91,10 @@ it('suggests the port when it was not written', async () => {
   await fillIn('nas.local');
   await submit();
   expect(screen.getByText(/Is the port missing\?/)).toBeOnTheScreen();
+  // With HTTPS there is a proxy, and it is normal not to have it.
+  await fillIn('https://nas.example/qbt/');
+  await submit();
+  expect(screen.queryByText(/Is the port missing\?/)).toBeNull();
 });
 
 it('does not bother the server with a form to complete', async () => {

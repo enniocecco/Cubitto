@@ -131,7 +131,7 @@ export function ConnectScreen({ onConnected, onClose }: Props) {
                 />
               </View>
             </View>
-            {problem && address && portOf(address) === null && (
+            {problem && address?.protocol === 'http' && portOf(address) === null && (
               <Txt size={12.5} color="ink2">
                 {connect.noPort}
               </Txt>

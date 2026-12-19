@@ -185,7 +185,7 @@ function PiecesCard({ torrent, status, pieces }: PiecesCardProps) {
   const { detail, numbers } = strings;
   const tone = toneOf(status);
   const map = pieces?.detail ? pieces : null;
-  const isGrouped = map !== null && map.total > detailTiles;
+  const perBlock = map ? Math.round(map.total / detailTiles) : 0;
   return (
     <Card style={styles.pieces}>
       <View style={styles.panelHead}>
@@ -223,9 +223,9 @@ function PiecesCard({ torrent, status, pieces }: PiecesCardProps) {
           </Txt>
         )}
       </View>
-      {isGrouped && (
+      {perBlock > 1 && (
         <Txt size={12} color="ink3" style={styles.scale}>
-          {detail.legend.scale(integer(map.total / detailTiles, numbers))}
+          {detail.legend.scale(integer(perBlock, numbers))}
         </Txt>
       )}
     </Card>
