@@ -96,7 +96,7 @@ With HTTPS the phone must trust the certificate. A self-signed one is refused, a
 - If qBittorrent runs in Docker, publish the same port it listens on inside: it refuses requests that carry another one.
 - After you sign in, the phone may offer to save the password in its own password manager. That is the system, not Cubitto.
 - It is portrait only, and drawn for phones.
-- It was tested in the iPhone simulator (iOS 27) and in the Android emulator (Android 16), not yet on a real phone.
+- It was tested in the iPhone simulator (iOS 27) and in the Android emulator (Android 16), and by hand on an iPhone (iOS 27.2.1) on a home Wi-Fi. It has not been tried on a real Android phone.
 
 ## Credits
 
